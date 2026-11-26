@@ -97,15 +97,18 @@ def fourchette_publiable(f):
 
 
 def bloc_fourchette(config, params, prefixe):
-    """Ligne « À partir de X MAD HT » d'une des trois offres de l'accueil (paramètre offre=visibilite|gestion|applications). Vide tant que la fourchette n'est pas validée :
-    config/commercial.json "fourchettes" est éteint à la livraison, la publication d'un montant est un acte du propriétaire (voir docs/conversion/README.md)."""
+    """Étiquette « Prix indicatif, à partir de X MAD HT » d'une des trois offres de l'accueil (paramètre offre=visibilite|gestion|applications). Vide tant que la fourchette
+    n'est pas validée : config/commercial.json "fourchettes" est éteint à la livraison, la publication d'un montant est un acte du propriétaire (voir docs/conversion/README.md).
+    Trois morceaux pour la feuille de style (étiquette ambre de site.css) : l'amorce, le montant, la note. Le texte lu reste la même phrase ; le montant ne se coupe
+    qu'autour du « à » d'une fourchette (espaces insécables partout ailleurs, « MAD HT » compris)."""
     f = (config.get('fourchettes') or {}).get(params.get('offre', ''))
     if not fourchette_publiable(f):
         return ''
     haut = f.get('jusqu_a')
-    plage = f'de {montant(f["a_partir_de"])} à {montant(haut)}' if haut else f'à partir de {montant(f["a_partir_de"])}'
+    amorce, chiffres = ('de', f'{montant(f["a_partir_de"])} à {montant(haut)}') if haut else ('à partir de', montant(f["a_partir_de"]))
     note = f' <small>{echapper(f["note"])}</small>' if f.get('note') else ''
-    return f'<p class="prestation-prix">Prix indicatif, {plage}&nbsp;MAD {f["regime"]}{note}</p>'
+    return (f'<p class="prestation-prix"><span class="prix-amorce">Prix indicatif, {amorce}</span> '
+            f'<strong class="prix-montant">{chiffres}&nbsp;MAD&nbsp;{f["regime"]}</strong>{note}</p>')
 
 
 def lien_whatsapp(config, cle):

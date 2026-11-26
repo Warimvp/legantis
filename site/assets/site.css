@@ -74,7 +74,9 @@
   /* Lumière d'encre : une seule source, le tampon ; --eclat est le plus clair du thème (cœur des lumières en clair) */
   --lueur: var(--tampon);
   --eclat: var(--carte);
-  --ambre: #E3A33A;    /* l'ambre du logo : contre-jour chaud de l'appel final, en clair seulement */
+  --ambre: #E3A33A;    /* l'ambre du logo : contre-jour chaud de l'appel final, en clair seulement ; filet de l'encart d'ouverture et aplat de l'étiquette de prix, dans les deux thèmes */
+  --sur-ambre: #16172E;   /* texte posé sur l'aplat ambre (étiquette de prix) : l'encre du thème clair, dans les deux thèmes (8:1 sur --ambre) */
+  --aura-prix: 0 16px 28px -18px color-mix(in srgb, var(--ambre) 95%, transparent);   /* l'étiquette de prix porte sa lumière, comme les boutons la leur (--aura-bouton) */
   --aura-bouton: 0 12px 28px -12px color-mix(in srgb, var(--tampon) 60%, transparent);
   --aura-bouton-survol: 0 16px 38px -10px color-mix(in srgb, var(--tampon) 62%, transparent);
   --aura-carte: 0 1px 2px color-mix(in srgb, var(--encre) 4%, transparent), 0 28px 56px -30px color-mix(in srgb, var(--tampon) 50%, transparent);
@@ -122,6 +124,7 @@
     --projecteur-titre: var(--projecteur);
     --projecteur-offre: var(--projecteur);
     --eclat: var(--encre);
+    --aura-prix: 0 0 30px -8px color-mix(in srgb, var(--ambre) 55%, transparent);
     --aura-bouton: 0 0 24px -2px color-mix(in srgb, var(--tampon) 42%, transparent);
     --aura-bouton-survol: 0 0 42px 2px color-mix(in srgb, var(--tampon) 55%, transparent);
     --aura-carte: 0 0 0 1px color-mix(in srgb, var(--tampon) 22%, transparent), 0 26px 70px -28px color-mix(in srgb, var(--tampon) 55%, transparent);
@@ -1655,8 +1658,21 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 @media (max-width: 820px) {
   .devis-form.rappel-form { grid-template-columns: minmax(0, 1fr); }
 }
-.prestation .prestation-prix { margin-block-start: 14px; padding-block-start: 12px; border-block-start: 1px solid var(--filet); font: 500 0.82rem/1.5 var(--f-mono); letter-spacing: 0.02em; color: var(--encre); max-inline-size: none; }
-.prestation .prestation-prix small { display: block; font: inherit; color: var(--gris); }
+/* Étiquette de prix d'une offre (26/11/2026, demande du propriétaire : « une couleur voyante, percutante, qui rentre dans le thème, pour bien identifier l'offre »).
+   Un aplat à l'ambre du logo, seule couleur chaude de la palette : il tranche sur le papier sans disputer son rôle à l'indigo des boutons, et reprend le filet ambre
+   de l'encart d'ouverture (.offre-ouverture), qui annonce le même prix. Texte en --sur-ambre dans les deux thèmes ; amorce en capitales mono comme les surtitres,
+   montant en Archivo étendu, note sous un pointillé (le talon de l'étiquette). Balisage écrit par outils/commercial.py (amorce, montant, note).
+   Le montant tient sur une ligne dans l'étiquette de 320 à 1920 px : son corps suit la largeur de la fenêtre, plafonné à 1.9rem. Les deux formules sont calées sur
+   la largeur utile mesurée de l'étiquette (fenêtre − 140 px sur une colonne ; 0,304 × fenêtre − 108 px sur trois, de 901 à 1200 px) pour un montant à 90 % au plus
+   de cette largeur (il mesure 7,53 em) ; sans min(), 1.5rem. Si le rembourrage des cartes, la gouttière ou le seuil de 900 px de .bento--trois changent, les recaler.
+   PAS de requête de conteneur (container-type + cqi) : essayée et retirée après mesure. Avec container-type: inline-size sur l'étiquette, Chromium dessinait d'abord
+   ses enfants aux valeurs initiales (texte blanc ou noir, 16 px) dans 6 à 9 % des chargements, puis se corrigeait : un éclair et un saut de mise en page (0 sur 300 sans).
+   Propriétés logiques seulement : rien à miroiter dans le bloc « Arabe ». Le projecteur de la carte passe par-dessus, comme sur tout son contenu. */
+.prestation .prestation-prix { display: grid; margin-block-start: 18px; padding: 15px 18px 16px; max-inline-size: none; border: 1px solid color-mix(in srgb, var(--sur-ambre) 16%, var(--ambre)); border-radius: 6px; background: var(--ambre); box-shadow: var(--aura-prix); color: var(--sur-ambre); font: 500 0.78rem/1.5 var(--f-mono); letter-spacing: 0.02em; }
+.prestation-prix .prix-amorce { font-size: 0.7rem; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; text-wrap: balance; }
+.prestation-prix .prix-montant { margin-block-start: 5px; font: 800 1.5rem/1.05 var(--f-texte); font-size: min(1.9rem, calc(11.95vw - 16.7px)); font-stretch: 112%; letter-spacing: -0.03em; }
+@media (min-width: 901px) { .prestation-prix .prix-montant { font-size: min(1.9rem, calc(3.63vw - 12.9px)); } }
+.prestation .prestation-prix small { display: block; margin-block-start: 12px; padding-block-start: 10px; border-block-start: 1px dashed color-mix(in srgb, var(--sur-ambre) 45%, transparent); font: inherit; color: inherit; }
 
 /* ── Guides (11/11/2026) : articles dans le gabarit des prestations (/prix-site-web-maroc/, /logiciel-sur-mesure-ou-standard/) ──
    Texte long en colonne de lecture (.guide-texte), fourchettes de marché sur des cartes .atout (déjà dans CARTES de lumiere.js ;
