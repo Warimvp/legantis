@@ -326,9 +326,9 @@ const visible = (page, s) => page.locator(s).isVisible();
   verifier('comparaison : changement de situation', await visible(page, '[data-comparaison="site"]') && !(await visible(page, '[data-comparaison="gestion"]')));
   verifier('à l\'ordinateur : bouton WhatsApp flottant seul, sans barre de devis', await visible(page, '.contact-rapide-wa') && !(await visible(page, '.contact-rapide-devis')));
   await page.goto(ORIGINE + '/realisations/');
-  verifier('réalisations : sept cartes', await page.locator('.projet').count() === 7);
+  verifier('réalisations : huit cartes', await page.locator('.projet').count() === 8);
   await page.check('#f-interne');
-  verifier('filtre produits internes', await page.locator('.projet:visible').count() === 3);
+  verifier('filtre produits internes (Atlasya, Rihla, Ostad, Joutia)', await page.locator('.projet:visible').count() === 4);
   await page.check('#f-site');
   verifier('filtre sites web', await page.locator('.projet:visible').count() === 2);
   // Les démonstrations ont leurs propres tests (outils/test_demo_*.mjs, parcours_distribution_os.mjs) : ici, le bandeau et aucun envoi au chargement.

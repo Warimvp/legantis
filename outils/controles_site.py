@@ -516,9 +516,15 @@ for chemin in glob.glob(os.path.join(RACINE, '**', '*.html'), recursive=True):
     texte_page = open(chemin, encoding='utf-8').read()
     for mot in SUGGERE_CLIENTS:
         if mot in texte_page: echecs.append(f'{os.path.relpath(chemin, RACINE)}: formulation qui suggère des clients : « {mot} »')
-# Titres en préparation : jamais nommés sur le site (choix du propriétaire du 24/09/2026 ; Joutia n'est pas ouvert au public). Ils se décrivent par type.
-for chemin in glob.glob(os.path.join(RACINE, '**', '*.html'), recursive=True):
-    if re.search(r'joutia', open(chemin, encoding='utf-8').read(), re.I): echecs.append(f'{os.path.relpath(chemin, RACINE)}: titre en préparation nommé (Joutia)')
+# Titres en préparation : jamais nommés sur le site (choix du propriétaire du 24/09/2026). Ils se décrivent par type.
+# Joutia est sorti de la liste le 04/12/2026 (en ligne sur le web, l'App Store et Google Play) : il ne doit plus y figurer, et sa carte doit exister.
+for u in (BASE, BASE + 'en/'):
+    if u not in pages: continue
+    h = open(fichier(u), encoding='utf-8').read()
+    if '<article class="titre titre--joutia ' not in h: echecs.append(f'{u}: carte Joutia absente du Catalogue')
+    # 04/12/2026 : une carte ajoutée avait avalé le </article> de la précédente (Joutia imbriqué dans Ostad) sans qu'aucun contrôle ne le voie
+    if h.count('<article') != h.count('</article>'): echecs.append(f'{u}: {h.count("<article")} <article> ouverts pour {h.count("</article>")} fermés')
+    if re.search(r'<li class="epreuve"><h4>(Seconde main|Second-hand)', h) or re.search(r'parution-resume">[^<]*(seconde main|second-hand)', h, re.I): echecs.append(f'{u}: Joutia (seconde main) encore « en préparation »')
 # Produits édités par Legantis : jamais « conçus par Legantis » (premiers commits d'Ostad et de Rihla antérieurs à l'immatriculation du 07/09/2026), jamais « publiés » en bloc (Ostad n'est ni sur l'App Store ni ouvert au public), jamais « au stade du lancement » pour Ostad.
 # Démonstrations : chaque page porte la mention « fictif » (hors redirection). Ostad : l'état réel reste dit, et aucun nom ni chiffre de démonstration n'est présenté comme réel.
 for chemin in glob.glob(os.path.join(RACINE, 'realisations', 'demos', '**', 'index.html'), recursive=True):
