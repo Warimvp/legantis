@@ -525,6 +525,9 @@ for u in (BASE, BASE + 'en/'):
     # 04/12/2026 : une carte ajoutée avait avalé le </article> de la précédente (Joutia imbriqué dans Ostad) sans qu'aucun contrôle ne le voie
     if h.count('<article') != h.count('</article>'): echecs.append(f'{u}: {h.count("<article")} <article> ouverts pour {h.count("</article>")} fermés')
     if re.search(r'<li class="epreuve"><h4>(Seconde main|Second-hand)', h) or re.search(r'parution-resume">[^<]*(seconde main|second-hand)', h, re.I): echecs.append(f'{u}: Joutia (seconde main) encore « en préparation »')
+# Joutia n'est distribué qu'au Maroc : le lien App Store sans pays mène à la vitrine du visiteur, 404 hors du Maroc (constaté en production le 04/12/2026)
+for chemin in glob.glob(os.path.join(RACINE, '**', '*.html'), recursive=True):
+    if 'apps.apple.com/app/id6821058774' in open(chemin, encoding='utf-8').read(): echecs.append(f'{os.path.relpath(chemin, RACINE)}: lien App Store de Joutia sans vitrine /ma/ (404 hors du Maroc)')
 # Produits édités par Legantis : jamais « conçus par Legantis » (premiers commits d'Ostad et de Rihla antérieurs à l'immatriculation du 07/09/2026), jamais « publiés » en bloc (Ostad n'est ni sur l'App Store ni ouvert au public), jamais « au stade du lancement » pour Ostad.
 # Démonstrations : chaque page porte la mention « fictif » (hors redirection). Ostad : l'état réel reste dit, et aucun nom ni chiffre de démonstration n'est présenté comme réel.
 for chemin in glob.glob(os.path.join(RACINE, 'realisations', 'demos', '**', 'index.html'), recursive=True):
