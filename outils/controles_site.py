@@ -289,7 +289,9 @@ if os.path.exists(ACQ):
 CTA_UNIQUES = ('barre-cta', 'menu-devis', 'pied-devis')
 # Recrutement (12/11/2026) : sur la page de stage, le bouton plein « Postuler par e-mail » (classe postuler) ouvre un e-mail de candidature, contrôlé plus bas (« Stage commercial »).
 PAGES_STAGE = ('stage-commercial-casablanca/',)
-TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel'}
+# Logiciels Legantis (07/12/2026) : sur la page des logiciels, le bouton plein « Demander un accès » (classe acces) ouvre un e-mail de demande d'accès pilote, contrôlé plus bas (« Logiciels »).
+PAGES_LOGICIELS = ('logiciels/',)
+TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel', 'logiciels/': '?type=logiciel'}
 for u in gabarit:
     h = open(fichier(u), encoding='utf-8').read()
     rel = u[len(BASE):]
@@ -303,7 +305,7 @@ for u in gabarit:
         attendu = '#demande' if rel == 'audit-gratuit/' and cls == 'barre-cta' else cible   # page d'arrivée de la publicité Services : son bouton de barre reste sur son formulaire
         if liens != [attendu]: echecs.append(f'{u}: lien « {cls} » = {liens} (attendu une fois {attendu})')
     for classes, href in re.findall(r'<a class="([^"]*)" href="([^"]*)"', h):
-        if any(c in classes.split() for c in CTA_UNIQUES + ('bouton--plein',)) and href.startswith('mailto:') and not ('postuler' in classes.split() and rel in PAGES_STAGE): echecs.append(f'{u}: bouton « {classes} » ouvre encore un mailto')
+        if any(c in classes.split() for c in CTA_UNIQUES + ('bouton--plein',)) and href.startswith('mailto:') and not ('postuler' in classes.split() and rel in PAGES_STAGE) and not ('acces' in classes.split() and rel in PAGES_LOGICIELS): echecs.append(f'{u}: bouton « {classes} » ouvre encore un mailto')
         if 'bouton--plein' in classes.split() and '#devis' in href and href != cible: echecs.append(f'{u}: bouton « {classes} » vise {href} (attendu {cible})')
 # catalogue et compteurs (26/10/2026 ; l'intro disait « Deux titres » au-dessus de trois cartes) : pas de build qui centraliserait le nombre de titres,
 #   donc un contrôle. Sur chaque accueil, le nombre de cartes du Catalogue = le compteur de l'ouverture = le chiffre « titres publiés » = le mot de l'intro ;
@@ -747,6 +749,28 @@ for rel in PAGES_STAGE:
     if not boutons: echecs.append(f'{u}: aucun bouton « postuler »')
     echecs += [f'{u}: bouton « postuler » vers {href[:60]}' for _, href in boutons if not href.startswith('mailto:contact@legantis.net?subject=Candidature%20stage')]
     if '../mentions-legales/#candidatures' not in pages[u].hrefs: echecs.append(f'{u}: pas de renvoi aux mentions légales #candidatures')
+    if BASE in pages and rel not in pages[BASE].hrefs: echecs.append(f'{BASE}: aucun lien vers {rel}')
+# ── Logiciels (07/12/2026) ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Page /logiciels/ : compte Legantis unique, Legantis Comptabilité en accès pilote, logiciels en préparation. Ce dépôt est public : aucun prix,
+# aucune promesse non tenue. Contrôlé : au sitemap et relié par l'accueil (section #logiciels) ; chaque bouton « acces » ouvre un e-mail
+# « Accès pilote » vers contact@legantis.net ; liens vers le compte et la comptabilité en https sur leurs sous-domaines ; « sur invitation » écrit
+# tant que l'inscription est réservée ; pas de montant en MAD, ni « hébergé au Maroc » (hébergement hors du Maroc), ni « conforme » / « agréé »
+# (aucune règle validée par un professionnel), ni « disponible » pour un logiciel en préparation.
+for rel in PAGES_LOGICIELS:
+    u = BASE + rel
+    if u not in pages: echecs.append(f'{u}: page des logiciels absente du sitemap'); continue
+    h = open(fichier(u), encoding='utf-8').read(); t = visible(h)
+    boutons = re.findall(r'<a class="([^"]*\bacces\b[^"]*)" href="([^"]*)"', h)
+    if not boutons: echecs.append(f'{u}: aucun bouton « acces »')
+    echecs += [f'{u}: bouton « acces » vers {href[:60]}' for _, href in boutons if not href.startswith('mailto:contact@legantis.net?subject=Acc%C3%A8s%20pilote')]
+    for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
+        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'compta.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+    if 'https://compte.legantis.net/' not in h: echecs.append(f'{u}: pas de lien vers le compte Legantis')
+    if 'sur invitation' not in t: echecs.append(f'{u}: « sur invitation » absent (inscription réservée)')
+    for motif, raison in ((r'\bMAD\b|dirhams?', 'montant'), (r'h[ée]berg[ée]e?s? au Maroc', 'hébergement au Maroc'), (r'\bconformes?\b|\bagréée?s?\b|certifiée?s?', 'conformité non validée')):
+        if re.search(motif, t, re.I): echecs.append(f'{u}: {raison} écrit dans la page')
+    prep = t[t.find('Les prochains logiciels'):] if 'Les prochains logiciels' in t else ''
+    if re.search(r'\bdisponibles?\b|\ben ligne\b', prep.split('Un besoin que nos logiciels')[0], re.I): echecs.append(f'{u}: logiciel en préparation présenté comme disponible')
     if BASE in pages and rel not in pages[BASE].hrefs: echecs.append(f'{BASE}: aucun lien vers {rel}')
 CHEMIN_ROBOTS = os.path.join(RACINE, 'robots.txt')
 regles = [l.split('#')[0].strip() for l in (open(CHEMIN_ROBOTS, encoding='utf-8').read() if os.path.exists(CHEMIN_ROBOTS) else '').splitlines() if l.split('#')[0].strip()]

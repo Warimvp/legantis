@@ -771,7 +771,7 @@ html[dir="rtl"] .couverture .ecran { rotate: -4deg; }
   .epreuve:hover { box-shadow: var(--aura-carte); }
 }
 /* projecteur : ::after (le ::before est le voile du bas) ; le liseré se pose dans le cadre, à l'intérieur du cadre pointillé */
-.epreuve h4 { font-weight: 650; font-size: 1.3rem; line-height: 1.15; font-stretch: 110%; letter-spacing: -0.02em; }
+.epreuve :is(h3, h4) { font-weight: 650; font-size: 1.3rem; line-height: 1.15; font-stretch: 110%; letter-spacing: -0.02em; }
 .epreuve p { color: var(--gris); font-size: 0.96rem; }
 .epreuve .support { justify-self: start; margin-top: 8px; padding: 6px 11px; border-radius: 999px; background: var(--tampon-pale); color: var(--tampon); font: 500 0.66rem/1.4 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 
