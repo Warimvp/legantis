@@ -1696,4 +1696,5 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 .atout :is(.fourchette, .fait) { font-weight: 700; font-size: 1.3rem; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.2; color: var(--encre); }
 .atout .nombre-sources { font: 500 0.75rem/1.45 var(--f-mono); letter-spacing: 0.03em; color: var(--gris); }
 .guide-source { max-width: var(--mesure); margin-block-start: clamp(32px, 4vw, 48px); padding-block-start: 16px; border-block-start: 1px solid var(--filet); font-size: 0.9rem; color: var(--gris); }
-.guide-texte + .service-cta { margin-inline-start: 0; }
+:is(.guide-texte, .guide-source) + .service-cta { margin-inline-start: 0; }   /* sous un texte de page, pas sous la frise */
+.service-cta--duo { display: flex; flex-wrap: wrap; gap: 14px; }   /* deux boutons : écart égal côte à côte ou empilés */
