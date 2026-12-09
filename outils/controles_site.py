@@ -764,7 +764,7 @@ for rel in PAGES_LOGICIELS:
     if not boutons: echecs.append(f'{u}: aucun bouton « acces »')
     echecs += [f'{u}: bouton « acces » vers {href[:60]}' for _, href in boutons if not href.startswith('mailto:contact@legantis.net?subject=Acc%C3%A8s%20pilote')]
     for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
-        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'compta.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'compta.legantis.net', 'demo-compta.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
     if 'https://compte.legantis.net/' not in h: echecs.append(f'{u}: pas de lien vers le compte Legantis')
     if 'sur invitation' not in t: echecs.append(f'{u}: « sur invitation » absent (inscription réservée)')
     for motif, raison in ((r'\bMAD\b|dirhams?', 'montant'), (r'h[ée]berg[ée]e?s? au Maroc', 'hébergement au Maroc'), (r'\bconformes?\b|\bagréée?s?\b|certifiée?s?', 'conformité non validée')):
