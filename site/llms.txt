@@ -31,7 +31,7 @@ Repères :
 
 ## Logiciels édités par Legantis
 
-- [Logiciels Legantis](https://legantis.net/logiciels/): un seul compte Legantis pour tous les logiciels de la société ; Legantis Comptabilité (cabinets comptables et entreprises, plan comptable CGNC) en accès pilote sur invitation ; Stock et logiciels métier en préparation.
+- [Logiciels Legantis](https://legantis.net/logiciels/): un seul compte Legantis pour tous les logiciels de la société ; Legantis Pro (gestion documentaire, RH sans paie, interventions, garage, bâtiment, gestion immobilière, syndic) ouvert à la souscription, tarifs sur https://pro.legantis.net/tarifs ; Legantis Comptabilité (cabinets comptables et entreprises, plan comptable CGNC) en accès pilote sur invitation ; Stock en préparation.
 
 ## Guides
 

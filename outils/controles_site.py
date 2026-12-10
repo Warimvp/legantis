@@ -751,7 +751,7 @@ for rel in PAGES_STAGE:
     if '../mentions-legales/#candidatures' not in pages[u].hrefs: echecs.append(f'{u}: pas de renvoi aux mentions légales #candidatures')
     if BASE in pages and rel not in pages[BASE].hrefs: echecs.append(f'{BASE}: aucun lien vers {rel}')
 # ── Logiciels (07/12/2026) ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-# Page /logiciels/ : compte Legantis unique, Legantis Comptabilité en accès pilote, logiciels en préparation. Ce dépôt est public : aucun prix,
+# Page /logiciels/ : compte Legantis unique, Legantis Comptabilité en accès pilote, Legantis Pro ouvert (lien vers ses tarifs), Stock en préparation. Ce dépôt est public : aucun prix,
 # aucune promesse non tenue. Contrôlé : au sitemap et relié par l'accueil (section #logiciels) ; chaque bouton « acces » ouvre un e-mail
 # « Accès pilote » vers contact@legantis.net ; liens vers le compte et la comptabilité en https sur leurs sous-domaines ; « sur invitation » écrit
 # tant que l'inscription est réservée ; pas de montant en MAD, ni « hébergé au Maroc » (hébergement hors du Maroc), ni « conforme » / « agréé »
@@ -764,8 +764,12 @@ for rel in PAGES_LOGICIELS:
     if not boutons: echecs.append(f'{u}: aucun bouton « acces »')
     echecs += [f'{u}: bouton « acces » vers {href[:60]}' for _, href in boutons if not href.startswith('mailto:contact@legantis.net?subject=Acc%C3%A8s%20pilote')]
     for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
-        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'compta.legantis.net', 'demo-compta.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'compta.legantis.net', 'demo-compta.legantis.net', 'pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
     if 'https://compte.legantis.net/' not in h: echecs.append(f'{u}: pas de lien vers le compte Legantis')
+    # Legantis Pro (10/12/2026, décision DC-07) : les prix restent dans le portail ; la page y renvoie par un lien exact, sans aucun montant ici.
+    if 'id="legantis-pro"' in h and 'href="https://pro.legantis.net/tarifs"' not in h: echecs.append(f'{u}: section Legantis Pro sans lien vers https://pro.legantis.net/tarifs')
+    pro = t[t.find('Legantis Pro, sept applications'):t.find('Les prochains logiciels')] if 'Legantis Pro, sept applications' in t else ''
+    if pro and not re.search(r'sans module de paie', pro, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
     if 'sur invitation' not in t: echecs.append(f'{u}: « sur invitation » absent (inscription réservée)')
     for motif, raison in ((r'\bMAD\b|dirhams?', 'montant'), (r'h[ée]berg[ée]e?s? au Maroc', 'hébergement au Maroc'), (r'\bconformes?\b|\bagréée?s?\b|certifiée?s?', 'conformité non validée')):
         if re.search(motif, t, re.I): echecs.append(f'{u}: {raison} écrit dans la page')
