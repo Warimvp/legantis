@@ -621,3 +621,20 @@
   surveiller(contrastes);
   evaluer();
 })();
+
+/* Sous-menu « Prestations » (WCAG 1.4.13, audit du 10/12/2026) : il s'ouvre au survol et au focus (site.css) et recouvrait le titre
+   sans moyen de le fermer sur place. Échap pose la classe « ferme » sur le menu ouvert ; elle tombe dès que le pointeur ou le focus
+   quitte le menu, qui se rouvre alors normalement. Indépendant des effets ci-dessus : actif au toucher et en mouvement réduit. */
+(function () {
+  'use strict';
+  var menus = document.querySelectorAll('.nav-sous');
+  if (!menus.length) return;
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    menus.forEach(function (li) { if (li.matches(':hover') || li.matches(':focus-within')) li.classList.add('ferme'); });
+  });
+  menus.forEach(function (li) {
+    li.addEventListener('mouseleave', function () { if (!li.matches(':focus-within')) li.classList.remove('ferme'); });
+    li.addEventListener('focusout', function (e) { if (!li.contains(e.relatedTarget) && !li.matches(':hover')) li.classList.remove('ferme'); });
+  });
+})();

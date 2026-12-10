@@ -50,8 +50,17 @@ for u, p in pages.items():
     if p.meta.get('og:title') != p.title: echecs.append(f'{u}: og:title différent du title')
     if p.meta.get('og:description') is not None and p.meta.get('og:description') != p.meta.get('description'): echecs.append(f'{u}: og:description différente de la description')
     for j in p.jsonld:
-        try: json.loads(j)
-        except Exception as e: echecs.append(f'{u}: JSON-LD invalide {e}')
+        try: o_ld = json.loads(j)
+        except Exception as e: echecs.append(f'{u}: JSON-LD invalide {e}'); continue
+        # Refonte du 10/12/2026 (SEO-01) : un type à résultat enrichi « produit » sans offre est marqué « non valide » par Google ; aucun prix
+        # n'est publié pour les logiciels (DC-07), ils se balisent en Brand. Tout SoftwareApplication / Product / … doit donc porter « offers ».
+        def sans_offre(o):
+            if isinstance(o, dict):
+                if o.get('@type') in ('SoftwareApplication', 'WebApplication', 'MobileApplication', 'Product') and 'offers' not in o: yield o.get('name', o.get('@type'))
+                for v in o.values(): yield from sans_offre(v)
+            elif isinstance(o, list):
+                for v in o: yield from sans_offre(v)
+        echecs += [f'{u}: JSON-LD « {nom} » de type produit sans offers (Google : non valide ; baliser en Brand)' for nom in sans_offre(o_ld)]
 # Catalogue de l'accueil (03/11/2026, SEO C1/C5) : chaque Service d'une page française (hors /en/, /ar/) y figure avec le même @id et le même nom.
 def services_ld(o, acc):
     if isinstance(o, dict):
@@ -753,8 +762,8 @@ for rel in PAGES_STAGE:
 # ── Logiciels (07/12/2026) ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Page /logiciels/ : compte Legantis unique, Legantis Comptabilité en accès pilote, Legantis Pro ouvert (lien vers ses tarifs), Stock en préparation. Ce dépôt est public : aucun prix,
 # aucune promesse non tenue. Contrôlé : au sitemap et relié par l'accueil (section #logiciels) ; chaque bouton « acces » ouvre un e-mail
-# « Accès pilote » vers contact@legantis.net ; liens vers le compte et la comptabilité en https sur leurs sous-domaines ; « sur invitation » écrit
-# tant que l'inscription est réservée ; pas de montant en MAD, ni « hébergé au Maroc » (hébergement hors du Maroc), ni « conforme » / « agréé »
+# « Accès pilote » vers contact@legantis.net ; liens vers le compte et la comptabilité en https sur leurs sous-domaines ; inscription au compte
+# ouverte (10/12/2026), Comptabilité en accès pilote ; pas de montant en MAD, ni « hébergé au Maroc » (hébergement hors du Maroc), ni « conforme » / « agréé »
 # (aucune règle validée par un professionnel), ni « disponible » pour un logiciel en préparation.
 for rel in PAGES_LOGICIELS:
     u = BASE + rel
@@ -770,12 +779,27 @@ for rel in PAGES_LOGICIELS:
     if 'id="legantis-pro"' in h and 'href="https://pro.legantis.net/tarifs"' not in h: echecs.append(f'{u}: section Legantis Pro sans lien vers https://pro.legantis.net/tarifs')
     pro = t[t.find('Legantis Pro, sept applications'):t.find('Les prochains logiciels')] if 'Legantis Pro, sept applications' in t else ''
     if pro and not re.search(r'sans module de paie', pro, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
-    if 'sur invitation' not in t: echecs.append(f'{u}: « sur invitation » absent (inscription réservée)')
+    # Refonte du 10/12/2026 : l'inscription au compte Legantis est ouverte à tous (compte.legantis.net/inscription, « Gratuit et sans engagement ») ;
+    # seule Legantis Comptabilité reste en accès pilote. La page doit relier l'inscription, ne jamais dire le compte « sur invitation », et
+    # prévenir qu'un abonnement Stock ou Comptabilité pris dans le portail n'ouvre pas encore leur accès (tant que leur raccordement au portail n'est pas fait).
+    if 'href="https://compte.legantis.net/inscription"' not in h: echecs.append(f'{u}: pas de lien vers l\'inscription au compte (https://compte.legantis.net/inscription)')
+    for phrase in re.split(r'(?<=[.!?])\s+', t):
+        if re.search(r'sur invitation', phrase, re.I) and re.search(r'\b(inscription|création|cr[ée]er)\b', phrase, re.I) and re.search(r'compte', phrase, re.I) and not re.search(r'comptabilit', phrase, re.I):
+            echecs.append(f'{u}: compte Legantis présenté « sur invitation » (inscription ouverte) : « {phrase[:90]} »')
+    if not re.search(r'Comptabilit[ée][^.]{0,80}(acc[eè]s pilote|sur invitation)', t): echecs.append(f'{u}: Legantis Comptabilité sans « accès pilote » ni « sur invitation »')
+    if pro and not re.search(r"n'ouvre pas encore leur accès", pro): echecs.append(f'{u}: section Legantis Pro sans l\'avertissement « n\'ouvre pas encore leur accès » (Stock et Comptabilité dans la grille)')
     for motif, raison in ((r'\bMAD\b|dirhams?', 'montant'), (r'h[ée]berg[ée]e?s? au Maroc', 'hébergement au Maroc'), (r'\bconformes?\b|\bagréée?s?\b|certifiée?s?', 'conformité non validée')):
         if re.search(motif, t, re.I): echecs.append(f'{u}: {raison} écrit dans la page')
     prep = t[t.find('Les prochains logiciels'):] if 'Les prochains logiciels' in t else ''
     if re.search(r'\bdisponibles?\b|\ben ligne\b', prep.split('Un besoin que nos logiciels')[0], re.I): echecs.append(f'{u}: logiciel en préparation présenté comme disponible')
     if BASE in pages and rel not in pages[BASE].hrefs: echecs.append(f'{BASE}: aucun lien vers {rel}')
+# Joutia est ouverte au public (web, App Store, Google Play) depuis novembre 2026 : aucune page ne doit la dire « en développement »
+# ni dire que nous n'avons « pas encore ouvert » de marketplace au public (contradiction relevée le 10/12/2026).
+for u, p in pages.items():
+    t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', open(fichier(u), encoding='utf-8').read())).replace('&nbsp;', ' ')
+    for phrase in re.split(r'(?<=[.!?])\s+', t):
+        if re.search(r'marketplace|Joutia', phrase, re.I) and re.search(r'en d[ée]veloppement|pas encore ouvert', phrase, re.I):
+            echecs.append(f'{u}: marketplace Joutia présentée comme non ouverte : « {phrase[:90]} »')
 CHEMIN_ROBOTS = os.path.join(RACINE, 'robots.txt')
 regles = [l.split('#')[0].strip() for l in (open(CHEMIN_ROBOTS, encoding='utf-8').read() if os.path.exists(CHEMIN_ROBOTS) else '').splitlines() if l.split('#')[0].strip()]
 if [l for l in regles if re.match(r'user-agent\s*:', l, re.I)] != ['User-agent: *']: echecs.append('robots.txt : un seul groupe attendu, « User-agent: * »')

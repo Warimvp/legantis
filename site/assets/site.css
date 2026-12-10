@@ -236,6 +236,7 @@ h2 em { font-style: normal; color: var(--tampon); }
   opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
 .sous-nav::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }   /* comble le vide entre le lien et la liste : le survol ne se perd pas en descendant */
 .nav-sous:hover .sous-nav, .nav-sous:focus-within .sous-nav { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.nav-sous.ferme:is(:hover, :focus-within) .sous-nav { opacity: 0; visibility: hidden; transform: translateY(6px); transition: none; }   /* Échap (lumiere.js, WCAG 1.4.13) : fermé jusqu'à ce que le pointeur ou le focus quitte le menu */
 .nav .sous-nav a { display: block; padding: 10px 14px; border-radius: 6px; color: var(--encre); white-space: nowrap; }
 .nav .sous-nav a::after { content: none; }
 .nav .sous-nav a:hover, .nav .sous-nav a:focus-visible { background: var(--tampon-pale); color: var(--tampon); }
@@ -646,7 +647,7 @@ h1 .mot { display: inline-block; transform-origin: bottom center; animation: mot
 }
 /* haut de la couverture : le domaine et le statut réel (« En ligne » : publiés, à distinguer des titres en préparation) ; le statut est un <p> (lumiere.js : texte) */
 .couverture-haut { align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.couverture p.statut { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; border-radius: 999px; font: 500 0.68rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; background: rgb(255 255 255 / .14); }
+.couverture p.statut { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; border-radius: 999px; font: 500 0.68rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; background: rgb(0 0 0 / .3); }
 .couverture p.statut::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgb(52 211 153 / .28); }
 .domaine { align-self: flex-start; font: 500 0.68rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .28); background: rgb(0 0 0 / .18); backdrop-filter: blur(6px); }
 .couverture-bas { display: grid; gap: 8px; }
@@ -680,6 +681,7 @@ h1 .mot { display: inline-block; transform-origin: bottom center; animation: mot
 }
 /* Joutia : la trame d'étoiles à huit branches de son icône, en semis régulier */
 .titre--joutia .couverture { background: var(--joutia); }
+.titre--joutia .couverture p, .lumiere .titre--joutia:hover .couverture p { color: #FFFFFF; }   /* à .82, le sous-titre tombait à 3,6:1 sous le coin éclairé (audit du 10/12/2026) */
 .titre--joutia .couverture::before {
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><g fill='none' stroke='%23F5F0E6' stroke-width='1'><rect x='19' y='19' width='22' height='22'/><rect x='19' y='19' width='22' height='22' transform='rotate(45 30 30)'/></g></svg>") 0 0 / 60px 60px;
   opacity: .2;
@@ -1513,6 +1515,7 @@ body.page-offre:has(.contact-rapide) .pied--court { padding-bottom: 96px; }
 @media (max-width: 700px) {
   .acquisition { padding-block-end: 78px; }
   .acq-barre-cta { display: none; }
+  html:has(.acq-appel) { scroll-padding-bottom: 84px; }   /* comme la barre de contact (l. 1279) : un élément atteint au clavier ne passe pas sous la barre (WCAG 2.4.11) */
   .acq-appel { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--chaux); border-block-start: 1px solid var(--filet); }
   .acq-appel:not(:has(> .bouton + .bouton)) { grid-template-columns: minmax(0, 1fr); }   /* sans WhatsApp, l'action prend toute la largeur */
   .acq-appel .bouton { justify-content: center; padding: 12px 10px; font-size: 0.95rem; }
@@ -1629,7 +1632,9 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 @media (max-width: 700px) {
   body:has(#demonstrations) :is(.defile, #comparer, .prestation .etiquettes, .titre .etiquettes) { display: none; }
   body:has(#demonstrations) main > .section { padding-block: 52px; }
-  body:has(#demonstrations) .couverture { aspect-ratio: 16 / 10; }
+  body:has(#demonstrations) .couverture { aspect-ratio: auto; min-height: 240px; }   /* en 16∶10, le sous-titre débordait et était rogné (70 px à 390, 168 px à 700) : la hauteur suit le contenu */
+  body:has(#demonstrations) .couverture .ecran { display: none; }   /* la capture inclinée passait sur le badge « En ligne » ; la couverture se suffit sans elle */
+  body:has(#demonstrations) .couverture:has(.ecran) .couverture-bas { max-width: none; }
 }
 .service-tete .nature { margin-block: 10px 14px; }
 
@@ -1698,3 +1703,6 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 .guide-source { max-width: var(--mesure); margin-block-start: clamp(32px, 4vw, 48px); padding-block-start: 16px; border-block-start: 1px solid var(--filet); font-size: 0.9rem; color: var(--gris); }
 :is(.guide-texte, .guide-source) + .service-cta { margin-inline-start: 0; }   /* sous un texte de page, pas sous la frise */
 .service-cta--duo { display: flex; flex-wrap: wrap; gap: 14px; }   /* deux boutons : écart égal côte à côte ou empilés */
+
+/* Texte indicatif des champs : le gris par défaut de Chromium (#757575) était à 4,3:1 sur le fond clair des champs (WCAG 1.4.3). */
+::placeholder { color: var(--gris); opacity: 1; }
