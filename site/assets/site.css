@@ -1706,3 +1706,19 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 
 /* Texte indicatif des champs : le gris par défaut de Chromium (#757575) était à 4,3:1 sur le fond clair des champs (WCAG 1.4.3). */
 ::placeholder { color: var(--gris); opacity: 1; }
+
+/* Annonce de Legantis Pro dans l'ouverture de l'accueil (11/12/2026) : pastille « Nouveau » à l'ambre,
+   lien direct vers le portail pro.legantis.net. Texte en --encre, pastille en --sur-ambre (contraste AA). */
+.annonce-pro { display: flex; inline-size: fit-content; max-inline-size: 100%; align-items: center; gap: 12px; margin-block: -14px 32px; padding: 8px 16px 8px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tampon) 40%, var(--filet)); background: var(--carte); color: var(--encre); font-weight: 600; font-size: .95rem; line-height: 1.3; text-decoration: none; animation: monter .6s var(--sortie) .2s both; transition: border-color .2s; }
+.annonce-pro-tag { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ambre); color: var(--sur-ambre); font: 600 0.7rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+@media (hover: hover) { .annonce-pro:hover { border-color: var(--tampon); } }
+[dir="rtl"] .annonce-pro { padding: 8px 8px 8px 16px; }
+.atout--pro { border-color: color-mix(in srgb, var(--tampon) 45%, var(--filet)); box-shadow: inset 0 3px 0 var(--ambre); }
+@media (prefers-reduced-motion: reduce) { .annonce-pro { animation: none; } }
+/* Téléphone : l'annonce prend la place du badge « Devis gratuit » (le devis reste dans la barre de contact et le bouton
+   principal) et tient sur une ligne, sinon le bouton principal passe sous la barre de contact (parcours_test.mjs). */
+@media (max-width: 600px) {
+  .ouverture--accroche .badge:has(+ .annonce-pro) { display: none; }
+  .ouverture--accroche .annonce-pro { margin-block: 0 12px; padding-block: 4px; font-size: .9rem; }
+  .annonce-long { display: none; }
+}
