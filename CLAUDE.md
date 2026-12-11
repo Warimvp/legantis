@@ -18,6 +18,8 @@ Prix ou hypothèses de prix, prospects, stratégie commerciale, état réel des 
 - `site/realisations/demos/restaurant/`, `reservation/`, `services/` : démonstrations interactives, entreprises fictives, état en mémoire, aucune requête. Après modification : `node outils/captures_demos.js`.
 - `worker/` : Worker des formulaires, tests dans `worker/test/`, mise en service dans `worker/README.md`.
 - Avis clients : `/donner-mon-avis/` et `/en/leave-a-review/` (hors index, non reliées), Worker `POST /avis`, publication manuelle : `docs/avis-clients.md`.
+- Fiches Legantis Pro : `/logiciels/<application>/` (e-doc, rh, intervention, auto, btp, immobilier, syndic), liste `FICHES_PRO` de `controles_site.py`. Fonctions relevées dans le code de legantis-pro, limites écrites, aucun prix (lien vers `https://pro.legantis.net/tarifs`).
+- Étude de cas Joutia : `/etude-de-cas-joutia/`, produit interne, aucun chiffre d'utilisation. `controles_site.py` refuse sur toute page qui nomme Joutia : chiffre d'usage, « protection acheteurs », notifications push, « conçu par Legantis », App Store hors `/ma/` (sabotages dans `sabotages_controles_logiciels.py`).
 - Recrutement : `/stage-commercial-casablanca/` (offre de stage balisée `JobPosting`, candidature par e-mail, paragraphe `#candidatures` des mentions légales). Une offre expirée fait échouer `controles_site.py` : retirer la page ou repousser la date.
 - `config/commercial.json` : valeurs commerciales de production, appliquées à `site/` par `outils/commercial.py`.
 - `mesure/` : mesure préparée, non activée. `docs/` : modes d'emploi techniques.
@@ -95,6 +97,10 @@ node outils/test_ordre_deploiement.mjs
 
 ```bash
 python3 outils/sabotages_controles_accueil.py
+```
+
+```bash
+python3 outils/sabotages_controles_logiciels.py
 ```
 
 Sur le moteur de Safari : préfixer par `NAVIGATEUR=webkit TOUCHE_TAB=Alt+Tab`.

@@ -27,11 +27,19 @@ Repères :
 - [Étude de cas Atlasya](https://legantis.net/etude-de-cas-atlasya/): plateforme médicale. Les patients trouvent un médecin et prennent rendez-vous en ligne ; les cabinets gèrent agenda, dossiers et encaissements avec Atlasya Pro. Sur iPhone (App Store) et sur le web.
 - [Étude de cas Rihla](https://legantis.net/etude-de-cas-rihla/): application d'apprentissage des langues, gratuite à ce jour, sans compte, hors ligne sur l'iPhone, interface en français et en arabe. Sur iPhone (App Store) et sur le web.
 - [Étude de cas Ostad](https://legantis.net/etude-de-cas-ostad/): plateforme pédagogique sur le web (classes par code, cours, devoirs, exercices corrigés, notes, présence, bulletins), pas encore ouverte au grand public.
+- [Étude de cas Joutia](https://legantis.net/etude-de-cas-joutia/): marketplace de seconde main au Maroc (produit interne), annonces sans compte, messagerie, offres, paiement à la livraison ; App Store (Maroc), Google Play et web ; aucun chiffre d'utilisation publié.
 - [Réalisations et démonstrations](https://legantis.net/realisations/): les produits de Legantis et des démonstrations interactives d'entreprises fictives, présentées comme telles.
 
 ## Logiciels édités par Legantis
 
-- [Logiciels Legantis](https://legantis.net/logiciels/): un seul compte Legantis, gratuit et ouvert à l'inscription (https://compte.legantis.net/inscription), pour tous les logiciels de la société ; Legantis Pro (gestion documentaire, RH sans paie, interventions, garage, bâtiment, gestion immobilière, syndic) ouvert à la souscription, tarifs sur https://pro.legantis.net/tarifs (un abonnement Stock ou Comptabilité pris dans le portail n'ouvre pas encore leur accès) ; Legantis Comptabilité (cabinets comptables et entreprises, plan comptable CGNC) en accès pilote sur invitation ; Stock en préparation.
+- [Logiciels Legantis](https://legantis.net/logiciels/): un seul compte Legantis, gratuit et ouvert à l'inscription (https://compte.legantis.net/inscription), pour tous les logiciels de la société ; Legantis Pro (gestion documentaire, RH sans paie, interventions, garage, bâtiment, gestion immobilière, syndic) essai de 30 jours sans moyen de paiement, tarifs sur https://pro.legantis.net/tarifs (Stock et Comptabilité ne font pas partie des abonnements Legantis Pro) ; Legantis Comptabilité (cabinets comptables et entreprises, plan comptable CGNC) en accès pilote sur invitation ; Stock en préparation.
+- [Legantis E-Doc](https://legantis.net/logiciels/e-doc/): gestion documentaire : dossiers, versions, circuit de validation, partage par lien, conservation ; sans OCR. Tarifs sur https://pro.legantis.net/tarifs.
+- [Legantis RH](https://legantis.net/logiciels/rh/): dossiers du personnel, contrats, congés, temps, notes de frais, recrutement, entretiens, formations ; sans module de paie. Tarifs sur https://pro.legantis.net/tarifs.
+- [Legantis Intervention](https://legantis.net/logiciels/intervention/): clients, sites, équipements, contrats de maintenance, bons, planning, rapport signé, lien de suivi client. Tarifs sur https://pro.legantis.net/tarifs.
+- [Legantis Auto](https://legantis.net/logiciels/auto/): garage : ordres de réparation, devis, accord du client, suppléments, rendez-vous, historique des véhicules ; sans facture. Tarifs sur https://pro.legantis.net/tarifs.
+- [Legantis BTP](https://legantis.net/logiciels/btp/): chantiers, bordereau des prix, avenants, situations validées à deux, cautions, budget, sous-traitance ; révision des prix non calculée. Tarifs sur https://pro.legantis.net/tarifs.
+- [Legantis Immobilier](https://legantis.net/logiciels/immobilier/): gestion locative : baux, appels de loyers, quittances, états des lieux, dépôt de garantie, impayés ; révision de loyer non calculée. Tarifs sur https://pro.legantis.net/tarifs.
+- [Legantis Syndic](https://legantis.net/logiciels/syndic/): copropriétés, quotes-parts, budgets, appels de fonds, assemblées ; majorités et quorum non calculés. Tarifs sur https://pro.legantis.net/tarifs.
 
 ## Guides
 

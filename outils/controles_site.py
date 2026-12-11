@@ -300,7 +300,7 @@ CTA_UNIQUES = ('barre-cta', 'menu-devis', 'pied-devis')
 PAGES_STAGE = ('stage-commercial-casablanca/',)
 # Logiciels Legantis (07/12/2026) : sur la page des logiciels, le bouton plein « Demander un accès » (classe acces) ouvre un e-mail de demande d'accès pilote, contrôlé plus bas (« Logiciels »).
 PAGES_LOGICIELS = ('logiciels/',)
-TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel', 'logiciels/': '?type=logiciel'}
+TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'etude-de-cas-joutia/': '?type=mobile', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel', 'logiciels/': '?type=logiciel'}
 for u in gabarit:
     h = open(fichier(u), encoding='utf-8').read()
     rel = u[len(BASE):]
@@ -308,7 +308,7 @@ for u in gabarit:
     elif '/ar/' in u: cible = '../../#devis'
     elif '/en/' in u or u == BASE + 'en/': cible = '#devis' if u in ACCUEILS else '../#devis'
     elif u == BASE: cible = 'estimer-mon-projet/'
-    else: cible = '../estimer-mon-projet/' + TYPES_PAGE.get(rel, '')
+    else: cible = '../' * rel.count('/') + 'estimer-mon-projet/' + TYPES_PAGE.get(rel, '?type=logiciel' if rel.startswith('logiciels/') else '')   # fiches logiciels (11/12/2026) : deux niveaux de profondeur
     for cls in CTA_UNIQUES:
         liens = re.findall(r'<a class="[^"]*\b' + cls + r'\b[^"]*" href="([^"]*)"', h)
         attendu = '#demande' if rel == 'audit-gratuit/' and cls == 'barre-cta' else cible   # page d'arrivée de la publicité Services : son bouton de barre reste sur son formulaire
@@ -793,6 +793,31 @@ for rel in PAGES_LOGICIELS:
     prep = t[t.find('Les prochains logiciels'):] if 'Les prochains logiciels' in t else ''
     if re.search(r'\bdisponibles?\b|\ben ligne\b', prep.split('Un besoin que nos logiciels')[0], re.I): echecs.append(f'{u}: logiciel en préparation présenté comme disponible')
     if BASE in pages and rel not in pages[BASE].hrefs: echecs.append(f'{BASE}: aucun lien vers {rel}')
+# ── Fiches Legantis Pro (11/12/2026, finalisation 360) ────────────────────────────────────────────────────────────────────────────────────
+# Une page par application de Legantis Pro ouverte à la souscription, sous /logiciels/<application>/. Ce dépôt est public : aucun prix (DC-07, les tarifs
+# restent dans le portail, reliés par https://pro.legantis.net/tarifs), aucune promesse. Contrôlé, pour chaque fiche du sitemap : liste FICHES_PRO exacte
+# (une fiche en trop ou absente échoue), lien vers les tarifs du portail, section #limites d'au moins trois points, aucun montant ni « hébergé au Maroc »
+# ni « conforme / agréé / certifié », aucun avis, note ou offre dans le JSON-LD, liens legantis.net vers les seuls sous-domaines connus, lien vers la page
+# pilier et lien retour depuis elle, et la fiche RH dit « sans module de paie ».
+FICHES_PRO = ('e-doc', 'rh', 'intervention', 'auto', 'btp', 'immobilier', 'syndic')
+fiches = sorted(u[len(BASE + 'logiciels/'):-1] for u in pages if u.startswith(BASE + 'logiciels/') and u != BASE + 'logiciels/')
+if fiches != sorted(FICHES_PRO): echecs.append(f'fiches logiciels du sitemap {fiches} ≠ {sorted(FICHES_PRO)}')
+for f in FICHES_PRO:
+    u = BASE + 'logiciels/' + f + '/'
+    if u not in pages: continue
+    h = open(fichier(u), encoding='utf-8').read(); t = visible(h)
+    if 'href="https://pro.legantis.net/tarifs"' not in h: echecs.append(f'{u}: pas de lien vers https://pro.legantis.net/tarifs')
+    lim = re.search(r'<section[^>]*id="limites".*?</section>', h, re.S)
+    if not lim or len(re.findall(r'<li>', lim.group(0))) < 3: echecs.append(f'{u}: section #limites absente ou de moins de trois points')
+    for motif, raison in ((r'\bMAD\b|dirhams?|\bDH\b', 'montant'), (r'h[ée]berg[ée]e?s? au Maroc', 'hébergement au Maroc'), (r'\bconformes?\b|\bagréée?s?\b|certifiée?s?', 'conformité non validée')):
+        if re.search(motif, t, re.I): echecs.append(f'{u}: {raison} écrit dans la fiche')
+    for bloc_ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
+        if re.search(r'"@type"\s*:\s*"(AggregateRating|Review|Offer|AggregateOffer|SoftwareApplication)"|"(offers|aggregateRating|review)"\s*:', bloc_ld): echecs.append(f'{u}: JSON-LD avec avis, note ou offre')
+    for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
+        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+    if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers la page des logiciels')
+    if BASE + 'logiciels/' in pages and f + '/' not in pages[BASE + 'logiciels/'].hrefs: echecs.append(f'{BASE}logiciels/: aucun lien vers la fiche {f}/')
+    if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
 # Joutia est ouverte au public (web, App Store, Google Play) depuis novembre 2026 : aucune page ne doit la dire « en développement »
 # ni dire que nous n'avons « pas encore ouvert » de marketplace au public (contradiction relevée le 10/12/2026).
 for u, p in pages.items():
@@ -800,6 +825,16 @@ for u, p in pages.items():
     for phrase in re.split(r'(?<=[.!?])\s+', t):
         if re.search(r'marketplace|Joutia', phrase, re.I) and re.search(r'en d[ée]veloppement|pas encore ouvert', phrase, re.I):
             echecs.append(f'{u}: marketplace Joutia présentée comme non ouverte : « {phrase[:90]} »')
+# Joutia (étude de cas du 11/12/2026, faits autorisés : notes internes du 04/12) : sur toute page qui la nomme, aucun chiffre d'utilisation, ni
+# « protection acheteurs » (désactivée), ni notifications push (inactives), ni « conçu(e) par Legantis » ; le lien App Store passe par la boutique marocaine (/ma/).
+for u in pages:
+    h = open(fichier(u), encoding='utf-8').read()
+    if 'Joutia' not in h: continue
+    t = visible(h)
+    for motif, raison in ((r'\d[\d\s.,]*\s*(utilisateurs|utilisatrices|téléchargements|inscrits|membres|annonces publiées|ventes|users|downloads)', 'chiffre d\'utilisation'), (r'protection (des )?acheteurs', '« protection acheteurs »'), (r'notifications? push', 'notifications push'), (r'con[çc]ue? par Legantis', '« conçu par Legantis »')):
+        if re.search(motif, t, re.I): echecs.append(f'{u}: Joutia : {raison} écrit dans la page')
+    for lien in re.findall(r'href="(https://apps\.apple\.com/[^"]*joutia[^"]*)"', h):
+        if not lien.startswith('https://apps.apple.com/ma/'): echecs.append(f'{u}: lien App Store de Joutia hors de la boutique marocaine : {lien}')
 CHEMIN_ROBOTS = os.path.join(RACINE, 'robots.txt')
 regles = [l.split('#')[0].strip() for l in (open(CHEMIN_ROBOTS, encoding='utf-8').read() if os.path.exists(CHEMIN_ROBOTS) else '').splitlines() if l.split('#')[0].strip()]
 if [l for l in regles if re.match(r'user-agent\s*:', l, re.I)] != ['User-agent: *']: echecs.append('robots.txt : un seul groupe attendu, « User-agent: * »')

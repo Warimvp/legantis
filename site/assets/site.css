@@ -1722,3 +1722,23 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
   .ouverture--accroche .annonce-pro { margin-block: 0 12px; padding-block: 4px; font-size: .9rem; }
   .annonce-long { display: none; }
 }
+
+/* Accueil, finalisation 360 (11/12/2026) : aiguillage par besoin (section #besoin), fiches Legantis Pro, « Comment commencer » en 4 étapes.
+   Propriétés logiques uniquement : la mise en page se retourne d'elle-même en arabe. Cibles d'au moins 44 px, focus hérité de a:focus-visible. */
+.aiguillage { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.aiguillage a { display: grid; align-content: start; gap: 6px; block-size: 100%; min-block-size: 44px; padding: 18px 20px 20px; border: 1px solid var(--filet); border-radius: 6px; background: var(--carte); color: var(--encre); text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+.aiguillage b { font-weight: 650; font-size: 1.06rem; line-height: 1.25; letter-spacing: -0.01em; }
+.aiguillage a > span:last-child { color: var(--gris); font-size: 0.92rem; }
+.aiguillage-univers { justify-self: start; font: 500 0.7rem/1.4 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tampon); }
+@media (hover: hover) { .aiguillage a:hover { border-color: color-mix(in srgb, var(--tampon) 45%, var(--filet)); box-shadow: var(--aura-carte); } }
+.fiches-logiciels { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.fiches-logiciels a { display: inline-flex; align-items: baseline; gap: 8px; min-block-size: 44px; padding: 10px 16px; border: 1px solid var(--filet); border-radius: 999px; background: var(--carte); color: var(--encre); font-weight: 600; text-decoration: none; transition: border-color .2s; }
+.fiches-logiciels a span { color: var(--gris); font-weight: 400; font-size: 0.9rem; }
+@media (hover: hover) { .fiches-logiciels a:hover { border-color: var(--tampon); } }
+.parcours-client--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .parcours-client--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .parcours-client--4 { grid-template-columns: minmax(0, 1fr); } }
+.societe-texte .atouts--4 { margin-block: 32px; }
+@media print { .aiguillage a, .fiches-logiciels a { break-inside: avoid; } }
+.epreuve h3 a { display: inline-block; min-block-size: 24px; color: inherit; text-decoration-color: color-mix(in srgb, var(--tampon) 55%, transparent); text-underline-offset: 3px; }
+@media (hover: hover) { .epreuve h3 a:hover { color: var(--tampon); } }
