@@ -798,7 +798,7 @@ for rel in PAGES_LOGICIELS:
 # restent dans le portail, reliés par https://pro.legantis.net/tarifs), aucune promesse. Contrôlé, pour chaque fiche du sitemap : liste FICHES_PRO exacte
 # (une fiche en trop ou absente échoue), lien vers les tarifs du portail, section #limites d'au moins trois points, aucun montant ni « hébergé au Maroc »
 # ni « conforme / agréé / certifié », aucun avis, note ou offre dans le JSON-LD, liens legantis.net vers les seuls sous-domaines connus, lien vers la page
-# pilier et lien retour depuis elle, et la fiche RH dit « sans module de paie ».
+# pilier et lien retour depuis elle, et la fiche RH dit « sans module de paie ». Depuis le 13/12/2026 : lien vers la démonstration publique de SON logiciel.
 FICHES_PRO = ('e-doc', 'rh', 'intervention', 'auto', 'btp', 'immobilier', 'syndic')
 fiches = sorted(u[len(BASE + 'logiciels/'):-1] for u in pages if u.startswith(BASE + 'logiciels/') and u != BASE + 'logiciels/')
 if fiches != sorted(FICHES_PRO): echecs.append(f'fiches logiciels du sitemap {fiches} ≠ {sorted(FICHES_PRO)}')
@@ -814,7 +814,13 @@ for f in FICHES_PRO:
     for bloc_ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
         if re.search(r'"@type"\s*:\s*"(AggregateRating|Review|Offer|AggregateOffer|SoftwareApplication)"|"(offers|aggregateRating|review)"\s*:', bloc_ld): echecs.append(f'{u}: JSON-LD avec avis, note ou offre')
     for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
-        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'pro.legantis.net', 'demo-pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+    # Démonstration publique de Legantis Pro (13/12/2026, demo-pro.legantis.net) : chaque fiche ouvre la démo sur SON logiciel,
+    # et plus aucune ne dit qu'il n'y en a pas.
+    if f'href="https://demo-pro.legantis.net/demo?logiciel={f}"' not in h: echecs.append(f'{u}: pas de lien « Essayer la démo » vers https://demo-pro.legantis.net/demo?logiciel={f}')
+    for href in re.findall(r'href="https://demo-pro\.legantis\.net/([^"]*)"', h):
+        if href != f'demo?logiciel={f}': echecs.append(f'{u}: lien de démonstration vers un autre logiciel ou une autre page : {href}')
+    if re.search(r'pas de d[ée]monstration publique', t, re.I): echecs.append(f'{u}: dit encore « pas de démonstration publique »')
     if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers la page des logiciels')
     if BASE + 'logiciels/' in pages and f + '/' not in pages[BASE + 'logiciels/'].hrefs: echecs.append(f'{BASE}logiciels/: aucun lien vers la fiche {f}/')
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
