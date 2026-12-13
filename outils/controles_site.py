@@ -773,7 +773,7 @@ for rel in PAGES_LOGICIELS:
     if not boutons: echecs.append(f'{u}: aucun bouton « acces »')
     echecs += [f'{u}: bouton « acces » vers {href[:60]}' for _, href in boutons if not href.startswith('mailto:contact@legantis.net?subject=Acc%C3%A8s%20pilote')]
     for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
-        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'compta.legantis.net', 'demo-compta.legantis.net', 'pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'compta.legantis.net', 'demo-compta.legantis.net', 'pro.legantis.net', 'demo-pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
     if 'https://compte.legantis.net/' not in h: echecs.append(f'{u}: pas de lien vers le compte Legantis')
     # Legantis Pro (10/12/2026, décision DC-07) : les prix restent dans le portail ; la page y renvoie par un lien exact, sans aucun montant ici.
     if 'id="legantis-pro"' in h and 'href="https://pro.legantis.net/tarifs"' not in h: echecs.append(f'{u}: section Legantis Pro sans lien vers https://pro.legantis.net/tarifs')
@@ -781,13 +781,13 @@ for rel in PAGES_LOGICIELS:
     if pro and not re.search(r'sans module de paie', pro, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
     # Refonte du 10/12/2026 : l'inscription au compte Legantis est ouverte à tous (compte.legantis.net/inscription, « Gratuit et sans engagement ») ;
     # seule Legantis Comptabilité reste en accès pilote. La page doit relier l'inscription, ne jamais dire le compte « sur invitation », et
-    # prévenir qu'un abonnement Stock ou Comptabilité pris dans le portail n'ouvre pas encore leur accès (tant que leur raccordement au portail n'est pas fait).
+    # dire que Stock et Comptabilité ne font pas partie des abonnements Legantis Pro (grille v4, 13/12/2026 ; avant : avertissement « n'ouvre pas encore leur accès »).
     if 'href="https://compte.legantis.net/inscription"' not in h: echecs.append(f'{u}: pas de lien vers l\'inscription au compte (https://compte.legantis.net/inscription)')
     for phrase in re.split(r'(?<=[.!?])\s+', t):
         if re.search(r'sur invitation', phrase, re.I) and re.search(r'\b(inscription|création|cr[ée]er)\b', phrase, re.I) and re.search(r'compte', phrase, re.I) and not re.search(r'comptabilit', phrase, re.I):
             echecs.append(f'{u}: compte Legantis présenté « sur invitation » (inscription ouverte) : « {phrase[:90]} »')
     if not re.search(r'Comptabilit[ée][^.]{0,80}(acc[eè]s pilote|sur invitation)', t): echecs.append(f'{u}: Legantis Comptabilité sans « accès pilote » ni « sur invitation »')
-    if pro and not re.search(r"n'ouvre pas encore leur accès", pro): echecs.append(f'{u}: section Legantis Pro sans l\'avertissement « n\'ouvre pas encore leur accès » (Stock et Comptabilité dans la grille)')
+    if pro and not re.search(r"Legantis Stock et Legantis Comptabilité ne font pas partie des abonnements Legantis Pro", pro): echecs.append(f'{u}: section Legantis Pro sans la phrase « Legantis Stock et Legantis Comptabilité ne font pas partie des abonnements Legantis Pro »')
     for motif, raison in ((r'\bMAD\b|dirhams?', 'montant'), (r'h[ée]berg[ée]e?s? au Maroc', 'hébergement au Maroc'), (r'\bconformes?\b|\bagréée?s?\b|certifiée?s?', 'conformité non validée')):
         if re.search(motif, t, re.I): echecs.append(f'{u}: {raison} écrit dans la page')
     prep = t[t.find('Les prochains logiciels'):] if 'Les prochains logiciels' in t else ''
@@ -821,6 +821,10 @@ for f in FICHES_PRO:
     for href in re.findall(r'href="https://demo-pro\.legantis\.net/([^"]*)"', h):
         if href != f'demo?logiciel={f}': echecs.append(f'{u}: lien de démonstration vers un autre logiciel ou une autre page : {href}')
     if re.search(r'pas de d[ée]monstration publique', t, re.I): echecs.append(f'{u}: dit encore « pas de démonstration publique »')
+    # Essai par fiche (13/12/2026) : « Essayer 30 jours » ouvre l'essai de CE logiciel (le choix est gardé pendant l'inscription).
+    if f'href="https://pro.legantis.net/essai?logiciel={f}"' not in h: echecs.append(f'{u}: pas de lien d\'essai vers https://pro.legantis.net/essai?logiciel={f}')
+    # Depuis la migration Pro 0047 (DC-20), RH, Intervention, BTP et Immobilier joignent leurs pièces sans E-Doc.
+    if re.search(r'E-Doc doit être souscrit', t): echecs.append(f'{u}: dit encore qu\'E-Doc doit être souscrit pour joindre des pièces (faux depuis 0047)')
     if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers la page des logiciels')
     if BASE + 'logiciels/' in pages and f + '/' not in pages[BASE + 'logiciels/'].hrefs: echecs.append(f'{BASE}logiciels/: aucun lien vers la fiche {f}/')
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
@@ -860,6 +864,22 @@ import subprocess
 if os.path.exists(os.path.join(RACINE, '..', 'outils', 'commercial.py')) and os.path.abspath(RACINE) == os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')):
     r = subprocess.run([sys.executable, os.path.join(RACINE, '..', 'outils', 'commercial.py'), '--verifier'], capture_output=True, text=True)
     if r.returncode != 0: echecs.append('site/ décalé par rapport à config/commercial.json : ' + (r.stdout + r.stderr).strip()[:200])
+# Offre Legantis Pro (grille v4, 13/12/2026) : trois abonnements (Essentiel, Business, Intégral) ; plus d'offre « seul ou en pack »,
+# d'« extensions », de grille commune avec Stock et Comptabilité, ni « ouvert à la souscription » (vente ouverte : NO GO, PIL-07).
+# Les applications éditées sont quatre (Joutia comprise) : une énumération à trois est refusée, sauf dans les mentions légales
+# (marques et politiques de confidentialité : décision du propriétaire en attente).
+for u in pages:
+    t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', open(fichier(u), encoding='utf-8').read())).replace('&nbsp;', ' ')
+    for motif, raison in ((r'seule? ou en pack', '« seul ou en pack » (ancienne offre)'), (r'packs, extensions', '« packs, extensions » (ancienne offre)'),
+                          (r'pr[ée]sente aussi les formules de Legantis Stock', 'Stock et Comptabilité présentés dans la grille Pro'),
+                          (r'ouverts? à la souscription|open for subscription', '« ouvert à la souscription » (vente non ouverte, PIL-07)')):
+        if re.search(motif, t, re.I): echecs.append(f'{u}: {raison}')
+    if '/mentions-legales/' not in u and '/legal/' not in u and re.search(r'Atlasya, Rihla (et|and) Ostad(?! (et|and) Joutia)', t):
+        echecs.append(f'{u}: applications éditées énumérées sans Joutia')
+if BASE + 'logiciels/' in pages and 'href="https://demo-pro.legantis.net/demo"' not in open(fichier(BASE + 'logiciels/'), encoding='utf-8').read():
+    echecs.append(f'{BASE}logiciels/: pas de lien vers la démonstration de Legantis Pro')
+
 print(len(pages), 'pages du sitemap,', n, 'liens internes contrôlés')
 print('ÉCHECS:' if echecs else 'tout passe', *echecs, sep='\n  ')
 sys.exit(1 if echecs else 0)
+
