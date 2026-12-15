@@ -1,0 +1,119 @@
+"""Vérifie les formules des trois modèles Excel : copie, saisies connues, recalcul par LibreOffice (soffice --headless), relecture
+des valeurs calculées, et aucune cellule en erreur (#NAME?, #VALUE!, Err:…) dans aucune feuille.
+    ~/.local/bin/uv run --no-project --with openpyxl python outils/test_modeles_xlsx.py
+Sortie 1 au premier écart. Sabotage : SABOTAGE=1 casse une formule de chaque copie ; le test doit alors échouer."""
+import datetime, glob, os, shutil, subprocess, sys, tempfile
+from openpyxl import load_workbook
+
+RAC = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+SITE = os.path.join(RAC, 'site', 'logiciels')
+SABOTAGE = os.environ.get('SABOTAGE') == '1'
+echecs, n = [], 0
+
+
+def recalcule(src, saisies):
+    tmp = tempfile.mkdtemp(); entree = os.path.join(tmp, 'entree.xlsx'); shutil.copy(src, entree)
+    wb = load_workbook(entree)
+    for (feuille, ref), val in saisies.items(): wb[feuille][ref] = val
+    wb.save(entree)
+    sortie = os.path.join(tmp, 'sortie'); os.makedirs(sortie)
+    profil = 'file://' + os.path.join(tmp, 'profil')   # profil jetable : ne touche pas au LibreOffice du poste
+    for essai in range(3):   # LibreOffice se fige parfois au démarrage (observé le 13/12/2026) : on l'arrête et on recommence
+        try:
+            subprocess.run(['soffice', f'-env:UserInstallation={profil}{essai}', '--headless', '--calc', '--convert-to', 'xlsx', '--outdir', sortie, entree], capture_output=True, timeout=90); break
+        except subprocess.TimeoutExpired:
+            subprocess.run(['pkill', '-f', f'UserInstallation={profil}{essai}'])
+    res = os.path.join(sortie, 'entree.xlsx')
+    if not os.path.exists(res): echecs.append(f'{os.path.basename(src)} : LibreOffice n\'a pas produit de fichier'); return None
+    return load_workbook(res, data_only=True)
+
+
+def egal(nom, obtenu, attendu):
+    global n; n += 1
+    ok = (abs(obtenu - attendu) < 0.005) if isinstance(attendu, (int, float)) and isinstance(obtenu, (int, float)) else obtenu == attendu
+    if not ok: echecs.append(f'{nom} : obtenu {obtenu!r}, attendu {attendu!r}')
+
+
+def sans_erreur(nom, wb):
+    for ws in wb.worksheets:
+        for ligne in ws.iter_rows():
+            for c in ligne:
+                if isinstance(c.value, str) and (c.value.startswith('#') or c.value.startswith('Err:')): echecs.append(f'{nom} {ws.title}!{c.coordinate} : {c.value}'); return
+
+
+# Syndic : 8 lots, total 1 000, budget 120 000 + réserve 8 000, 4 appels ; lot A1 = 95 tantièmes.
+f = os.path.join(SITE, 'syndic', 'repartition-charges-copropriete', 'modele-repartition-charges-copropriete.xlsx')
+s = {('Paramètres', 'B6'): 8000, ('Encaissements', 'C2'): 2}
+if SABOTAGE: s[('Lots', 'E5')] = '=ROUND(Paramètres!$B$10*C5/1100,2)'
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('syndic', wb)
+    egal('syndic total à appeler', wb['Paramètres']['B10'].value, 128000)
+    egal('syndic somme des quotes-parts', wb['Paramètres']['B11'].value, 1000)
+    egal('syndic contrôle', wb['Paramètres']['B12'].value, 'OK')
+    egal('syndic part du lot A1', wb['Lots']['E5'].value, 12160)          # 128 000 × 95 / 1 000
+    egal('syndic appel du lot A1', wb['Lots']['F5'].value, 3040)          # 12 160 / 4
+    egal('syndic part du lot B4', wb['Lots']['E12'].value, 25600)         # 128 000 × 200 / 1 000
+    egal('syndic écart d\'arrondi', wb['Paramètres']['B14'].value, 0)
+    egal('syndic appelé A1 après 2 appels', wb['Encaissements']['B5'].value, 6080)
+    egal('syndic solde A1', wb['Encaissements']['H5'].value, 6080 - 2850)
+    egal('syndic statut A1', wb['Encaissements']['I5'].value, 'À relancer')
+    egal('syndic ligne vide', wb['Encaissements']['A40'].value, None)
+# Contrôle des quotes-parts : une quote-part fausse doit faire apparaître l'écart.
+wb = recalcule(f, {('Lots', 'C12'): 210})
+if wb: egal('syndic écart de quote-part détecté', wb['Paramètres']['B12'].value, 'ÉCART de 10 : corrigez la feuille Lots')
+
+# Immobilier : L1 = 4 000 + 300 ; janvier payé, février 2 000 + 300 ; L2 depuis mars.
+f = os.path.join(SITE, 'immobilier', 'quittance-de-loyer-maroc', 'modele-suivi-loyers-quittance.xlsx')
+s = {}
+if SABOTAGE: s[('Quittance', 'B11')] = '=SUMIFS(Paiements!$E$5:$E$504,Paiements!$B$5:$B$504,$B$2,Paiements!$C$5:$C$504,$B$3)'
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('immobilier', wb)
+    q = wb['Quittance']
+    egal('quittance titre (janvier payé)', q['A16'].value, 'QUITTANCE DE LOYER')
+    egal('quittance loyer payé', q['B11'].value, 4000)
+    egal('quittance charges payées', q['B12'].value, 300)
+    egal('quittance total', q['B13'].value, 4300)
+    egal('quittance date du paiement', q['B14'].value, datetime.datetime(2026, 1, 3))
+    egal('quittance texte', '4 300,00' in (q['A18'].value or '').replace(' ', ' ').replace('\xa0', ' ') or '4,300.00' in (q['A18'].value or ''), True)
+    sv = wb['Suivi']
+    egal('suivi L1 janvier', sv['B5'].value, 0)
+    egal('suivi L1 février', sv['C5'].value, 2000)
+    egal('suivi L1 mars (rien payé)', sv['D5'].value, 4300)
+    egal('suivi L2 février (avant le bail)', sv['C6'].value, None)
+    egal('suivi L2 mars', sv['D6'].value, 0)
+wb = recalcule(f, {('Quittance', 'B3'): datetime.date(2026, 2, 1)})
+if wb:
+    egal('reçu partiel (février)', wb['Quittance']['A16'].value, 'REÇU DE PAIEMENT PARTIEL')
+    egal('reste à payer (février)', '2 000,00' in (wb['Quittance']['A23'].value or '').replace(' ', ' ').replace('\xa0', ' ') or '2,000.00' in (wb['Quittance']['A23'].value or ''), True)
+wb = recalcule(f, {('Quittance', 'B3'): datetime.date(2026, 5, 1)})
+if wb: egal('aucun paiement (mai)', wb['Quittance']['A16'].value, 'AUCUN PAIEMENT ENREGISTRÉ')
+
+# RH : 1,5 jour par mois saisi pour le test ; période 2026, calcul au 01/07/2026 ; repos le dimanche ; 08/04/2026 férié (fictif, pour le test).
+f = os.path.join(SITE, 'rh', 'gestion-des-conges-maroc', 'modele-suivi-conges.xlsx')
+wb = recalcule(f, {})
+if wb:
+    sans_erreur('rh (vide)', wb)
+    egal('rh rappel de saisie', wb['Paramètres']['A12'].value, 'À FAIRE : saisissez le nombre de jours acquis par mois de service (case B7).')
+    egal('rh acquis sans paramètre', wb['Salariés']['F5'].value, 0)
+s = {('Paramètres', 'B7'): 1.5, ('Paramètres', 'D3'): datetime.date(2026, 4, 8)}
+if SABOTAGE: s[('Salariés', 'G5')] = '=SUMIFS(Congés!$E$5:$E$504,Congés!$A$5:$A$504,A5)'
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('rh', wb)
+    sa, co = wb['Salariés'], wb['Congés']
+    egal('rh mois de service salarié 1', sa['D5'].value, 6)               # 01/01 → 01/07/2026
+    egal('rh acquis salarié 1', sa['F5'].value, 9)                        # 6 × 1,5
+    egal('rh jours du 06 au 11/04 (dimanche repos, 08/04 férié)', co['E5'].value, 5)
+    egal('rh pris validés salarié 1', sa['G5'].value, 5)
+    egal('rh demandes en attente salarié 1', sa['H5'].value, 6)           # 03 → 08/08/2026, lundi → samedi
+    egal('rh solde salarié 1', sa['I5'].value, 4 + 9 - 5)
+    egal('rh mois salarié 2 (entré le 15/04)', sa['D6'].value, 2)          # 15/04 → 01/07 = 2 mois complets
+    egal('rh autre absence non décomptée', sa['G6'].value, 0)
+wb = recalcule(f, {('Paramètres', 'B7'): 1.5, ('Paramètres', 'B8'): 'Samedi et dimanche'})
+if wb: egal('rh repos samedi et dimanche : 06 au 11/04', wb['Congés']['E5'].value, 5)
+
+print(f'{n} vérifications, {len(echecs)} écart(s)' + (' (SABOTAGE)' if SABOTAGE else ''))
+for e in echecs: print('  ✗', e)
+sys.exit(1 if echecs else 0)

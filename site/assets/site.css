@@ -1742,3 +1742,121 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 @media print { .aiguillage a, .fiches-logiciels a { break-inside: avoid; } }
 .epreuve h3 a { display: inline-block; min-block-size: 24px; color: inherit; text-decoration-color: color-mix(in srgb, var(--tampon) 55%, transparent); text-underline-offset: 3px; }
 @media (hover: hover) { .epreuve h3 a:hover { color: var(--tampon); } }
+
+/* ── Navigation orientée client (parcours commercial, 15/12/2026) ──────────────
+   Les pages françaises portent huit entrées (outils/navigation.py) : la barre complète ne tient qu'au-dessus de 1180 px, le menu
+   plein écran prend le relais en dessous. Les pages EN et AR gardent leur barre courte et le seuil de 900 px : tout est sous
+   .barre:has(.nav-connexion). Sur les pages « logiciels », le bouton d'essai reste visible à toutes les largeurs (parcours SaaS). */
+.nav .sous-nav small { display: block; margin-top: 3px; font: 500 0.68rem/1.2 var(--f-mono); letter-spacing: 0.02em; color: var(--gris); white-space: nowrap; }
+.nav .sous-nav a:hover small, .nav .sous-nav a:focus-visible small { color: inherit; }
+.sous-nav--metiers { min-width: 300px; }
+.barre:has(.nav-connexion) .nav { gap: 24px; }
+.nav .nav-connexion { color: var(--encre); }
+.barre-cta--essai { white-space: nowrap; }
+.menu-essai { align-self: flex-start; margin-top: 40px; animation: apparaitre .6s ease .35s both; }
+.menu-plein .menu-essai + .menu-devis, .menu-plein .menu-devis + .menu-essai { margin-top: 14px; }
+@media (max-width: 1320px) and (min-width: 1181px) { .barre:has(.nav-connexion) .marque small { display: none; } }
+@media (max-width: 1180px) {
+  .barre:has(.nav-connexion) .nav-bureau { display: none; }
+  .barre:has(.nav-connexion) .menu-ouvrir { display: inline-flex; }
+  .barre:has(.nav-connexion) .barre-cta { margin-inline-start: auto; }
+  .barre:has(.nav-connexion) .menu-ouvrir { margin-inline-start: 6px; }
+  @supports selector(:has(*)) { body:has(#menu:target .menu-essai) :is(.lien-evitement, .barre, main, footer) { visibility: hidden; } }
+  body:has(.nav-connexion) .menu-plein:target { display: flex; }
+}
+@media (max-width: 900px) {
+  .barre-cta--essai { display: inline-flex; padding: 9px 13px; font-size: 0.82rem; }
+}
+@media (max-width: 480px) { .barre-cta--essai .cta-long { display: none; } }
+@media (max-width: 359px) { .barre-cta--essai { padding: 8px 10px; font-size: 0.76rem; } }
+html[dir="rtl"] .menu-essai { align-self: flex-end; }
+@media (max-width: 480px) {
+  .barre:has(.barre-cta--essai) .marque small { display: none; }
+  .barre:has(.barre-cta--essai) .enveloppe { gap: 12px; }
+}
+@media (max-width: 359px) { .barre:has(.barre-cta--essai) .enveloppe { gap: 8px; } .barre:has(.barre-cta--essai) .menu-ouvrir { margin-inline-start: 0; } }
+.barre-cta--essai { gap: 0; }
+
+/* ── Parcours commercial de l'accueil (15/12/2026) ──────────────────────────────
+   Deux chemins dans l'ouverture (logiciel prêt / sur mesure), cartes métier « Vous gérez… ? » avec la vraie capture de la démonstration,
+   deux parcours A/B, abonnements de Legantis Pro (montants écrits par outils/commercial.py depuis config/commercial.json). Propriétés logiques seulement. */
+.pro-depuis { white-space: nowrap; }
+.pro-depuis strong { font-weight: 700; color: var(--encre); }
+.ouverture--pro .chapeau { max-inline-size: 60ch; }
+.chemins { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.chemin { display: grid; gap: 8px; padding: 20px 22px 22px; border: 1px solid var(--filet); border-radius: 12px; background: color-mix(in srgb, var(--carte) 82%, transparent); }
+.chemin--pro { border-color: color-mix(in srgb, var(--tampon) 38%, var(--filet)); background: color-mix(in srgb, var(--tampon-pale) 88%, transparent); border-inline-start: 4px solid var(--tampon); }
+.chemin-tag { font: 500 0.74rem/1.2 var(--f-mono); color: var(--tampon); }
+.chemin .chemin-titre { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.35rem); font-weight: 700; font-stretch: 108%; letter-spacing: -0.02em; line-height: 1.2; color: var(--encre); }
+.chemin p { margin: 0; color: var(--gris); font-size: 0.95rem; line-height: 1.5; }
+.chemin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-block-start: 6px; }
+.chemin-actions .suivre { font-size: 0.92rem; }
+@media (min-width: 640px) and (max-width: 999px) { .chemins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* cartes métier */
+.metiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 26px 22px; }
+.metier { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--filet); border-radius: 14px; background: var(--carte); overflow: hidden; }
+.metier-image { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-block-end: 1px solid var(--filet); background: var(--chaux-2); }
+.metier-image img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 0 0; }
+.metier-image--vide { display: grid; place-items: center; background: repeating-linear-gradient(135deg, var(--tampon-pale) 0 14px, color-mix(in srgb, var(--tampon-pale) 60%, var(--carte)) 14px 28px); text-decoration: none; }
+.metier-image--vide span { font-weight: 700; font-size: 1.3rem; font-stretch: 112%; letter-spacing: -0.02em; color: var(--tampon); }
+.metier-corps { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px 22px; }
+.metier-logiciel { font: 500 0.74rem/1.2 var(--f-mono); color: var(--tampon); }
+.metier h3 { margin: 0; font-size: clamp(1.3rem, 2vw, 1.55rem); font-weight: 700; font-stretch: 110%; letter-spacing: -0.025em; line-height: 1.15; }
+.metier-probleme { margin: 0; color: var(--gris); font-size: 0.95rem; line-height: 1.5; }
+.metier-points { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.93rem; line-height: 1.45; }
+.metier-points li { position: relative; padding-inline-start: 22px; }
+.metier-points li::before { content: ""; position: absolute; inset-inline-start: 2px; inset-block-start: 0.42em; inline-size: 10px; block-size: 6px; border-inline-start: 2px solid var(--tampon); border-block-end: 2px solid var(--tampon); transform: rotate(-45deg); }
+html[dir="rtl"] .metier-points li::before { transform: rotate(45deg) scaleX(-1); }
+.metier-prix { align-self: flex-start; margin: 6px 0 0; padding: 7px 12px; border-radius: 6px; background: var(--ambre); box-shadow: var(--aura-prix); color: var(--sur-ambre); font: 500 0.76rem/1.4 var(--f-mono); }
+.metier-prix .pro-depuis strong { color: inherit; }
+.metier-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: auto; padding-block-start: 8px; }
+.metier-actions .bouton { flex: 1 1 auto; justify-content: center; }
+.metier .suivre { font-size: 0.9rem; }
+.metiers-autres { margin: 28px 0 0; color: var(--gris); font-size: 0.95rem; }
+
+/* deux parcours */
+.parcours-deux { display: grid; gap: 22px; margin-block-end: 40px; }
+@media (min-width: 820px) { .parcours-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.parcours-voie { display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--filet); border-radius: 14px; background: var(--carte); }
+.parcours-voie h3 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.25rem; font-stretch: 108%; letter-spacing: -0.02em; }
+.parcours-lettre { display: inline-grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: 50%; background: var(--tampon); color: var(--sur-tampon); font: 600 0.95rem/1 var(--f-mono); }
+.parcours-etapes { margin: 0; padding: 0; list-style: none; counter-reset: etape; display: grid; gap: 10px; }
+.parcours-etapes li { counter-increment: etape; position: relative; padding-inline-start: 34px; font-size: 0.95rem; line-height: 1.45; }
+.parcours-etapes li::before { content: counter(etape); position: absolute; inset-inline-start: 0; inset-block-start: 0; inline-size: 22px; block-size: 22px; display: grid; place-items: center; border: 1px solid var(--filet); border-radius: 50%; font: 500 0.72rem/1 var(--f-mono); color: var(--gris); }
+.parcours-voie .bouton { align-self: flex-start; margin-block-start: auto; }
+
+/* abonnements */
+.pro-abos { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+@media (min-width: 900px) { .pro-abos { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; } }
+.pro-abo { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 24px 22px 22px; border: 1px solid var(--filet); border-radius: 14px; background: var(--carte); }
+.pro-abo--recommande { border: 2px solid var(--tampon); box-shadow: 0 22px 44px -30px color-mix(in srgb, var(--tampon) 70%, transparent); }
+.pro-abo-marque { position: absolute; inset-block-start: -12px; inset-inline-start: 20px; padding: 4px 10px; border-radius: 999px; background: var(--tampon); color: var(--sur-tampon); font: 500 0.7rem/1.2 var(--f-mono); }
+.pro-abo h3 { margin: 0; font-size: 1.2rem; font-stretch: 108%; }
+.pro-abo-prix { margin: 0; font-size: 0.95rem; color: var(--gris); }
+.pro-abo-prix strong { font-size: 2.3rem; font-weight: 700; font-stretch: 112%; letter-spacing: -0.03em; color: var(--encre); margin-inline-end: 4px; }
+.pro-abo-prix span { margin-inline-start: 2px; }
+.pro-abo-an { margin: 0; font: 500 0.76rem/1.4 var(--f-mono); color: var(--gris); }
+.pro-abo-accroche { margin: 4px 0 0; font-size: 0.93rem; line-height: 1.45; }
+.pro-abo ul { margin: 4px 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.92rem; color: var(--gris); }
+.pro-abo ul li::before { content: "· "; color: var(--tampon); font-weight: 700; }
+.pro-abo .bouton { margin-block-start: auto; justify-content: center; }
+.pro-abos-note { margin: 22px 0 0; max-inline-size: 78ch; font-size: 0.88rem; line-height: 1.55; color: var(--gris); }
+.accompagnement-limite { margin: 26px 0 0; font-size: 0.9rem; color: var(--gris); }
+@media print { .metier-image, .chemins .bouton { display: none; } }
+.ouverture--pro .chemins { margin-block-start: 4px; }
+.ouverture--pro .chemin { padding: 16px 20px 18px; gap: 6px; }
+.ouverture--pro .ouverture-demo { margin-block-start: 6px; }
+@media (min-width: 1000px) { .metiers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 700px) and (max-width: 999px) { .metiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.metier--autres { grid-template-rows: 1fr; background: color-mix(in srgb, var(--tampon-pale) 55%, var(--carte)); }
+.metier--autres .metier-points li::before { display: none; }
+.metier--autres .metier-points li { padding-inline-start: 0; }
+.metier-actions .bouton { padding-inline: 14px; }
+/* fiches Legantis Pro : prix d'entrée et vraie capture de la démonstration */
+.service-tete .fiche-prix { display: inline-block; margin: 14px 0 22px; }
+.fiche-capture { margin: 34px 0 0; max-inline-size: 960px; }
+.fiche-capture a { display: block; border: 1px solid var(--filet); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px -40px color-mix(in srgb, var(--encre) 45%, transparent); }
+.fiche-capture img { display: block; inline-size: 100%; block-size: auto; }
+.fiche-capture figcaption { margin-block-start: 10px; font-size: 0.9rem; color: var(--gris); }
+#abonnements { margin-block-start: 40px; scroll-margin-block-start: 90px; }

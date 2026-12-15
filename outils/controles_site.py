@@ -9,6 +9,14 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 RACINE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
 BASE = 'https://legantis.net/'
+# Parcours commercial (15/12/2026) : les blocs <!-- commercial:pro-… --> portent les montants de Legantis Pro (grille v4 de config/commercial.json, écrite par
+# outils/commercial.py, comparée à pro.legantis.net/tarifs par avant_production.py). Seuls ces blocs, et seulement grille validée, peuvent écrire un montant
+# Pro : sans_pro() les retire avant les contrôles « aucun montant ». La navigation commune (nav-bureau, menu plein) relie les démonstrations de tous les
+# logiciels : sans_nav() la retire avant les contrôles propres à une fiche.
+_CONF_PRO = (json.load(open(os.path.join(RACINE, '..', 'config', 'commercial.json'), encoding='utf-8')).get('pro') or {}) if os.path.exists(os.path.join(RACINE, '..', 'config', 'commercial.json')) else {}
+PRO_VALIDE = _CONF_PRO.get('valide') is True
+def sans_pro(h): return re.sub(r'<!-- commercial:pro-[a-z-]+[^>]*-->.*?<!-- /commercial -->', '', h, flags=re.S) if PRO_VALIDE else h
+def sans_nav(h): return re.sub(r'<nav class="nav-bureau".*?</nav>|<nav id="menu" class="menu-plein".*?</nav>', '', h, flags=re.S)
 sm = open(os.path.join(RACINE, 'sitemap.xml'), encoding='utf-8').read()
 urls = [BASE + u for u in re.findall(r'<loc>https://legantis.net/([^<]*)</loc>', sm)]
 class P(HTMLParser):
@@ -311,7 +319,11 @@ for u in gabarit:
     else: cible = '../' * rel.count('/') + 'estimer-mon-projet/' + TYPES_PAGE.get(rel, '?type=logiciel' if rel.startswith('logiciels/') else '')   # fiches logiciels (11/12/2026) : deux niveaux de profondeur
     for cls in CTA_UNIQUES:
         liens = re.findall(r'<a class="[^"]*\b' + cls + r'\b[^"]*" href="([^"]*)"', h)
-        attendu = '#demande' if rel == 'audit-gratuit/' and cls == 'barre-cta' else cible   # page d'arrivée de la publicité Services : son bouton de barre reste sur son formulaire
+        attendu = '#demande' if rel == 'audit-gratuit/' and cls == 'barre-cta' else cible
+        # Parcours commercial (15/12/2026) : sur l'accueil FR et les pages des logiciels, le bouton de la barre ouvre l'essai, en gardant le logiciel de la page.
+        if cls == 'barre-cta' and (u == BASE or rel.startswith('logiciels/')):
+            fl = rel.split('/')[1] if rel.count('/') >= 2 else ''
+            attendu = 'https://pro.legantis.net/essai' + (f'?logiciel={fl}' if fl else '')   # page d'arrivée de la publicité Services : son bouton de barre reste sur son formulaire
         if liens != [attendu]: echecs.append(f'{u}: lien « {cls} » = {liens} (attendu une fois {attendu})')
     for classes, href in re.findall(r'<a class="([^"]*)" href="([^"]*)"', h):
         if any(c in classes.split() for c in CTA_UNIQUES + ('bouton--plein',)) and href.startswith('mailto:') and not ('postuler' in classes.split() and rel in PAGES_STAGE) and not ('acces' in classes.split() and rel in PAGES_LOGICIELS): echecs.append(f'{u}: bouton « {classes} » ouvre encore un mailto')
@@ -331,10 +343,17 @@ for u, lang in ((BASE, 'fr'), (BASE + 'en/', 'en')):
     if '<div class="catalogue">' not in h: echecs.append(f'{u}: Catalogue introuvable'); continue
     debut = h.index('<div class="catalogue">')
     nb = len(re.findall(r'<article class="titre ', h[debut:h.index('</section>', debut)]))
-    ouv = re.search(r'<p class="compteur"><span class="chiffre-n"><span class="n" style="--n:\d+">(\d+)</span>', h)
-    if not ouv or int(ouv.group(1)) != nb: echecs.append(f'{u}: compteur de l\'ouverture {ouv and ouv.group(1)} ≠ {nb} cartes au Catalogue')
-    pub = re.search(r'<span class="n" style="--n:\d+">(\d+)</span></span><span class="chiffre-l">' + PUBLIES[lang] + '</span>', h)
-    if not pub or int(pub.group(1)) != nb: echecs.append(f'{u}: chiffre « {PUBLIES[lang]} » {pub and pub.group(1)} ≠ {nb} cartes au Catalogue')
+    if lang == 'fr':
+        # Parcours commercial (15/12/2026) : l'ouverture FR compte les logiciels de Legantis Pro, pas les titres ; la bande « En chiffres » est retirée.
+        # Compteur = cartes métier (hors « Et aussi ») = FICHES_PRO.
+        ouv = re.search(r'<p class="compteur compteur--pro"><span class="chiffre-n"><span class="n" style="--n:\d+">(\d+)</span>', h)
+        nm = len(re.findall(r'<li class="metier reveler">', h))
+        if not ouv or int(ouv.group(1)) != nm or nm != 7: echecs.append(f'{u}: compteur des logiciels {ouv and ouv.group(1)} ≠ {nm} cartes métier (7 attendues)')
+    else:
+        ouv = re.search(r'<p class="compteur"><span class="chiffre-n"><span class="n" style="--n:\d+">(\d+)</span>', h)
+        if not ouv or int(ouv.group(1)) != nb: echecs.append(f'{u}: compteur de l\'ouverture {ouv and ouv.group(1)} ≠ {nb} cartes au Catalogue')
+        pub = re.search(r'<span class="n" style="--n:\d+">(\d+)</span></span><span class="chiffre-l">' + PUBLIES[lang] + '</span>', h)
+        if not pub or int(pub.group(1)) != nb: echecs.append(f'{u}: chiffre « {PUBLIES[lang]} » {pub and pub.group(1)} ≠ {nb} cartes au Catalogue')
     intro = re.search(r'id="produits-titre">.*?<p class="intro">([^<]*)', h, re.S)
     if not intro or not 1 <= nb <= 6 or not intro.group(1).startswith(MOTS[lang][nb - 1] + ' '): echecs.append(f'{u}: l\'intro du Catalogue ne commence pas par « {MOTS[lang][nb - 1] if 1 <= nb <= 6 else nb} » ({nb} cartes)')
     # captures des produits (couvertures) : dimensions écrites (pas de décalage au chargement) et chargement paresseux (le Catalogue est loin sous l'ouverture)
@@ -496,6 +515,7 @@ if os.path.exists(CONFIG):
                 if os.path.relpath(dossier, RACINE).replace(os.sep, '/') + '/' not in GUIDES_PRIX: echecs.append(f'{relatif}: montants « du marché » hors des guides de prix')
                 elif not re.search(r'<p class="guide-source">[^<]*relev[ée]s? le \d{2}/\d{2}/\d{4}', t): echecs.append(f'{relatif}: montants du marché sans méthode ni date de relevé (p.guide-source)')
                 else: t = re.sub(r'<span class="marche">[^<]*</span>', '', t)
+            t = sans_pro(t)
             for m in re.findall(r'(\d[\d ]*\d|\d)\s*(?:MAD|DH|dirhams)\b', t):
                 if m.strip() not in ADMIS | montants_valides: echecs.append(f'{relatif}: montant « {m} MAD » non validé dans config/commercial.json')
             if not conf.get('packs') and re.search(r'\b(pack starter|pack business|prix_mad)\b', re.sub(r'<script type="application/ld\+json">.*?</script>', '', t, flags=re.S), re.I) and not relatif.endswith('conversion.js'): echecs.append(f'{relatif}: offre non validée publiée')
@@ -800,12 +820,12 @@ for rel in PAGES_LOGICIELS:
 # ni « conforme / agréé / certifié », aucun avis, note ou offre dans le JSON-LD, liens legantis.net vers les seuls sous-domaines connus, lien vers la page
 # pilier et lien retour depuis elle, et la fiche RH dit « sans module de paie ». Depuis le 13/12/2026 : lien vers la démonstration publique de SON logiciel.
 FICHES_PRO = ('e-doc', 'rh', 'intervention', 'auto', 'btp', 'immobilier', 'syndic')
-fiches = sorted(u[len(BASE + 'logiciels/'):-1] for u in pages if u.startswith(BASE + 'logiciels/') and u != BASE + 'logiciels/')
+fiches = sorted(u[len(BASE + 'logiciels/'):-1] for u in pages if u.startswith(BASE + 'logiciels/') and u != BASE + 'logiciels/' and u[len(BASE + 'logiciels/'):-1].count('/') == 0)   # les guides métier (13/12/2026) sont un niveau plus bas
 if fiches != sorted(FICHES_PRO): echecs.append(f'fiches logiciels du sitemap {fiches} ≠ {sorted(FICHES_PRO)}')
 for f in FICHES_PRO:
     u = BASE + 'logiciels/' + f + '/'
     if u not in pages: continue
-    h = open(fichier(u), encoding='utf-8').read(); t = visible(h)
+    h = sans_nav(open(fichier(u), encoding='utf-8').read()); t = visible(sans_pro(h))
     if 'href="https://pro.legantis.net/tarifs"' not in h: echecs.append(f'{u}: pas de lien vers https://pro.legantis.net/tarifs')
     lim = re.search(r'<section[^>]*id="limites".*?</section>', h, re.S)
     if not lim or len(re.findall(r'<li>', lim.group(0))) < 3: echecs.append(f'{u}: section #limites absente ou de moins de trois points')
@@ -823,11 +843,53 @@ for f in FICHES_PRO:
     if re.search(r'pas de d[ée]monstration publique', t, re.I): echecs.append(f'{u}: dit encore « pas de démonstration publique »')
     # Essai par fiche (13/12/2026) : « Essayer 30 jours » ouvre l'essai de CE logiciel (le choix est gardé pendant l'inscription).
     if f'href="https://pro.legantis.net/essai?logiciel={f}"' not in h: echecs.append(f'{u}: pas de lien d\'essai vers https://pro.legantis.net/essai?logiciel={f}')
+    # Parcours commercial (15/12/2026) : le visiteur ne perd jamais son choix. Tout lien d'essai de la fiche garde SON logiciel, et aucun lien ne renvoie
+    # à l'accueil général du portail (la fiche Auto finissait sur https://pro.legantis.net/).
+    for href in re.findall(r'href="https://pro\.legantis\.net/essai([^"]*)"', h):
+        if not (href == f'?logiciel={f}' or re.fullmatch(r'\?offre=(essentiel|business|integral)&(amp;)?periode=(monthly|annual)&(amp;)?logiciels=' + re.escape(f), href)): echecs.append(f'{u}: lien d\'essai qui perd le choix du logiciel : essai{href}')
+    for href in re.findall(r'href="(https://pro\.legantis\.net/?)"', h): echecs.append(f'{u}: lien vers l\'accueil général du portail ({href}) au lieu de l\'essai de {f}')
     # Depuis la migration Pro 0047 (DC-20), RH, Intervention, BTP et Immobilier joignent leurs pièces sans E-Doc.
     if re.search(r'E-Doc doit être souscrit', t): echecs.append(f'{u}: dit encore qu\'E-Doc doit être souscrit pour joindre des pièces (faux depuis 0047)')
     if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers la page des logiciels')
     if BASE + 'logiciels/' in pages and f + '/' not in pages[BASE + 'logiciels/'].hrefs: echecs.append(f'{BASE}logiciels/: aucun lien vers la fiche {f}/')
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
+# ── Guides métier des fiches Legantis Pro (13/12/2026, clusters SEO) ──────────────────────────────────────────────────────────────────────
+# Un guide par fiche au plus, sous /logiciels/<fiche>/<guide>/, avec une ressource gratuite (.xlsx sans inscription). Une intention = une page :
+# liste GUIDES_PRO exacte (un guide en trop ou absent du sitemap échoue). Pour chaque guide : lien vers sa fiche (../) et lien retour depuis elle,
+# démonstration et essai de SON logiciel (aucune autre démo), lien de téléchargement vers un .xlsx qui existe à côté de la page, JSON-LD Article +
+# fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
+# montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
+GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc'}
+guides_sm = sorted(u[len(BASE + 'logiciels/'):-1] for u in pages if u.startswith(BASE + 'logiciels/') and u[len(BASE + 'logiciels/'):-1].count('/') == 1)
+if guides_sm != sorted(f + '/' + g for f, g in GUIDES_PRO.items()): echecs.append(f'guides des logiciels du sitemap {guides_sm} ≠ {sorted(f + "/" + g for f, g in GUIDES_PRO.items())}')
+for f, g in GUIDES_PRO.items():
+    u = BASE + 'logiciels/' + f + '/' + g + '/'
+    if u not in pages: continue
+    h = sans_nav(open(fichier(u), encoding='utf-8').read()); t = visible(sans_pro(h))
+    if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers sa fiche ../ (pilier)')
+    pilier = BASE + 'logiciels/' + f + '/'
+    if pilier in pages and g + '/' not in pages[pilier].hrefs: echecs.append(f'{pilier}: aucun lien vers son guide {g}/')
+    if f'href="https://demo-pro.legantis.net/demo?logiciel={f}"' not in h: echecs.append(f'{u}: pas de lien vers la démonstration de {f}')
+    for href in re.findall(r'href="https://demo-pro\.legantis\.net/([^"]*)"', h):
+        if href != f'demo?logiciel={f}': echecs.append(f'{u}: lien de démonstration vers un autre logiciel ou une autre page : {href}')
+    if f'href="https://pro.legantis.net/essai?logiciel={f}"' not in h: echecs.append(f'{u}: pas de lien d\'essai vers https://pro.legantis.net/essai?logiciel={f}')
+    xlsx = re.findall(r'<a [^>]*href="([^"/]+\.xlsx)"[^>]*\bdownload\b', h)
+    if not xlsx: echecs.append(f'{u}: pas de lien de téléchargement (download) vers un modèle .xlsx')
+    for x in xlsx:
+        if not os.path.exists(os.path.join(os.path.dirname(fichier(u)), x)): echecs.append(f'{u}: modèle {x} introuvable à côté de la page')
+    types = [e.get('@type') for j in pages[u].jsonld for e in json.loads(j).get('@graph', [])]
+    if 'Article' not in types: echecs.append(f'{u}: JSON-LD sans Article')
+    fil = [e for j in pages[u].jsonld for e in json.loads(j).get('@graph', []) if e.get('@type') == 'BreadcrumbList']
+    if not fil or [i.get('item') for i in fil[0].get('itemListElement', [])] != [BASE, BASE + 'logiciels/', pilier, u]: echecs.append(f'{u}: fil d\'Ariane JSON-LD ≠ Accueil › Nos logiciels › fiche › guide')
+    for bloc_ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
+        if re.search(r'"@type"\s*:\s*"(AggregateRating|Review|Offer|AggregateOffer|SoftwareApplication|FAQPage)"|"(offers|aggregateRating|review)"\s*:', bloc_ld): echecs.append(f'{u}: JSON-LD avec avis, note, offre ou FAQPage')
+    src = re.search(r'<p class="guide-source">(.*?)</p>', h, re.S)
+    if not src or not re.search(r'consulté(e|s|es)? le \d{2}/\d{2}/\d{4}', src.group(1)) or not re.search(r'href="https://[^"/]*\.gov\.ma/', src.group(1)): echecs.append(f'{u}: sources officielles non datées ou sans lien .gov.ma (p.guide-source)')
+    for motif, raison in ((r'\bMAD\b|dirhams?|\bDH\b', 'montant'), (r'h[ée]berg[ée]e?s? au Maroc', 'hébergement au Maroc'), (r'\bconformes?\b|\bagréée?s?\b|certifiée?s?', 'conformité non validée')):
+        if re.search(motif, t, re.I): echecs.append(f'{u}: {raison} écrit dans le guide')
+    for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
+        if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'pro.legantis.net', 'demo-pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
+    if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: guide RH sans « sans module de paie »')
 # Joutia est ouverte au public (web, App Store, Google Play) depuis novembre 2026 : aucune page ne doit la dire « en développement »
 # ni dire que nous n'avons « pas encore ouvert » de marketplace au public (contradiction relevée le 10/12/2026).
 for u, p in pages.items():
@@ -840,7 +902,7 @@ for u, p in pages.items():
 for u in pages:
     h = open(fichier(u), encoding='utf-8').read()
     if 'Joutia' not in h: continue
-    t = visible(h)
+    t = visible(sans_pro(h))   # « 5 utilisateurs » d'une carte d'abonnement Pro n'est pas un chiffre d'usage de Joutia
     for motif, raison in ((r'\d[\d\s.,]*\s*(utilisateurs|utilisatrices|téléchargements|inscrits|membres|annonces publiées|ventes|users|downloads)', 'chiffre d\'utilisation'), (r'protection (des )?acheteurs', '« protection acheteurs »'), (r'notifications? push', 'notifications push'), (r'con[çc]ue? par Legantis', '« conçu par Legantis »')):
         if re.search(motif, t, re.I): echecs.append(f'{u}: Joutia : {raison} écrit dans la page')
     for lien in re.findall(r'href="(https://apps\.apple\.com/[^"]*joutia[^"]*)"', h):

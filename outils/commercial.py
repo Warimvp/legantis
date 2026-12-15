@@ -216,6 +216,9 @@ def bloc_contact_rapide(config, params, prefixe):
     principal = ''
     if cible == 'estimer':
         principal = f'<a class="bouton bouton--plein contact-rapide-devis" href="{prefixe}estimer-mon-projet/{suffixe}">Demander un devis gratuit <span class="fleche" aria-hidden="true">→</span></a>'
+    elif cible == 'essai':
+        logiciel = params.get('logiciel', '')
+        principal = f'<a class="bouton bouton--plein contact-rapide-devis" href="{PRO}/essai{"?logiciel=" + logiciel if logiciel else ""}">Essai gratuit 30&nbsp;jours <span class="fleche" aria-hidden="true">→</span></a>'
     elif cible == 'demande':
         libelle = 'Demander mon mini-audit' if params.get('type') == 'audit' else 'Demander mon devis'
         principal = f'<a class="bouton bouton--plein contact-rapide-devis" href="#demande">{libelle} <span class="fleche" aria-hidden="true">→</span></a>'
@@ -223,12 +226,58 @@ def bloc_contact_rapide(config, params, prefixe):
     whatsapp = f'<a class="contact-rapide-wa" href="{lien}" aria-label="Écrire à Legantis sur WhatsApp">{SVG_WHATSAPP}<span>WhatsApp</span></a>' if lien else ''
     if not principal and not whatsapp:
         return ''
-    return f'<div class="contact-rapide" role="region" aria-label="Demander un devis">{principal}{whatsapp}</div>'
+    return f'<div class="contact-rapide" role="region" aria-label="{"Essayer un logiciel" if cible == "essai" else "Demander un devis"}">{principal}{whatsapp}</div>'
+
+
+# ── Legantis Pro (15/12/2026) : montants de la grille publiée sur https://pro.legantis.net/tarifs, recopiés dans config/commercial.json (bloc « pro »).
+# Le site n'en calcule aucun : il affiche les abonnements et renvoie au serveur de Pro (/essai, /tarifs) pour tout choix, compléments et totaux compris.
+PRO = 'https://pro.legantis.net'
+
+
+def pro_valide(config):
+    pro = config.get('pro') or {}
+    return pro if pro.get('valide') is True and pro.get('abonnements') else None
+
+
+def bloc_pro_depuis(config, params, prefixe):
+    """« dès 99 MAD HT/mois » (le plus petit abonnement), ou rien si la grille n'est pas validée."""
+    pro = pro_valide(config)
+    if not pro:
+        return ''
+    mini = min(a['mensuel'] for a in pro['abonnements'])
+    return f'<span class="pro-depuis">dès <strong>{montant(mini)}&nbsp;MAD&nbsp;{echapper(pro["regime"])}</strong>/mois</span>'
+
+
+def bloc_pro_abonnements(config, params, prefixe):
+    """Les abonnements, en cartes compactes ; params logiciel=<fiche> : l'essai garde ce logiciel (essai?offre=…&logiciels=…)."""
+    pro = pro_valide(config)
+    if not pro:
+        return f'<p class="pro-abos-repli">Abonnements et tarifs&nbsp;: <a href="{PRO}/tarifs">pro.legantis.net/tarifs</a>.</p>'
+    logiciel = params.get('logiciel', '')
+    if logiciel and not re.fullmatch(r'[a-z-]+', logiciel):
+        raise SystemExit(f'pro-abonnements : logiciel invalide {logiciel!r}')
+    cartes = []
+    for a in pro['abonnements']:
+        essai = f'{PRO}/essai?offre={a["id"]}&amp;periode=monthly' + (f'&amp;logiciels={logiciel}' if logiciel else '')
+        nb = 'Les 7 logiciels' if a['logiciels'] >= 7 else ('1 logiciel au choix' if a['logiciels'] == 1 else f'{a["logiciels"]} logiciels au choix')
+        marque = '<span class="pro-abo-marque">Recommandé</span>' if a.get('recommande') else ''
+        cartes.append(
+            f'<li class="pro-abo{" pro-abo--recommande" if a.get("recommande") else ""}">{marque}<h3>{echapper(a["nom"])}</h3>'
+            f'<p class="pro-abo-prix"><strong>{montant(a["mensuel"])}</strong> MAD {echapper(pro["regime"])}<span>/mois</span></p>'
+            f'<p class="pro-abo-an">ou {montant(a["annuel"])} MAD {echapper(pro["regime"])}/an, deux mois offerts</p>'
+            f'<p class="pro-abo-accroche">{echapper(a["accroche"])}</p>'
+            f'<ul><li>{nb}</li><li>{a["utilisateurs"]} utilisateurs</li><li>{a["stockage_go"]} Go de documents</li></ul>'
+            f'<a class="bouton {"bouton--plein" if a.get("recommande") else "bouton--trait"}" href="{essai}">Essayer {echapper(a["nom"])} 30&nbsp;jours</a></li>')
+    note = (f'<p class="pro-abos-note">Prix hors taxes, TVA de {pro["tva"]}&nbsp;% en sus. Logiciel supplémentaire&nbsp;: {montant(pro["logiciel_supplementaire"])}&nbsp;MAD&nbsp;HT/mois. '
+            f'Facture à chaque période, réglée par virement&nbsp;: aucun prélèvement automatique. Essai de {pro["essai_jours"]}&nbsp;jours sans moyen de paiement. '
+            f'<a href="{PRO}/tarifs">Composer mon abonnement</a> (logiciels, utilisateurs, stockage, périodicité)&nbsp;: le total est calculé par Legantis Pro.</p>')
+    return f'<ul class="pro-abos" role="list">{"".join(cartes)}</ul>{note}'
 
 
 RENDUS = {
     'offre-ouverture': bloc_offre_ouverture, 'packs': bloc_packs, 'faq-packs': bloc_faq_packs, 'pack-choix': bloc_pack_choix,
     'fourchette': bloc_fourchette, 'grille': bloc_grille, 'whatsapp': bloc_whatsapp, 'contact-rapide': bloc_contact_rapide, 'faq-cout': bloc_faq_cout,
+    'pro-depuis': bloc_pro_depuis, 'pro-abonnements': bloc_pro_abonnements,
 }
 
 

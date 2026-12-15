@@ -32,7 +32,7 @@ Repères :
 
 ## Logiciels édités par Legantis
 
-- [Logiciels Legantis](https://legantis.net/logiciels/): un seul compte Legantis, gratuit et ouvert à l'inscription (https://compte.legantis.net/inscription), pour tous les logiciels de la société ; Legantis Pro (gestion documentaire, RH sans paie, interventions, garage, bâtiment, gestion immobilière, syndic) essai de 30 jours sans moyen de paiement, tarifs sur https://pro.legantis.net/tarifs (Stock et Comptabilité ne font pas partie des abonnements Legantis Pro) ; Legantis Comptabilité (cabinets comptables et entreprises, plan comptable CGNC) en accès pilote sur invitation ; Stock en préparation.
+- [Logiciels Legantis](https://legantis.net/logiciels/): un seul compte Legantis, gratuit et ouvert à l'inscription (https://compte.legantis.net/inscription), pour tous les logiciels de la société ; Legantis Pro (gestion documentaire, RH sans paie, interventions, garage, bâtiment, gestion immobilière, syndic) essai de 30 jours sans moyen de paiement, démonstration publique sans inscription sur https://demo-pro.legantis.net/demo (entreprise et données fictives, remises à zéro chaque nuit), tarifs sur https://pro.legantis.net/tarifs (Stock et Comptabilité ne font pas partie des abonnements Legantis Pro) ; Legantis Comptabilité (cabinets comptables et entreprises, plan comptable CGNC) en accès pilote sur invitation ; Stock en préparation.
 - [Legantis E-Doc](https://legantis.net/logiciels/e-doc/): gestion documentaire : dossiers, versions, circuit de validation, partage par lien, conservation ; sans OCR. Tarifs sur https://pro.legantis.net/tarifs.
 - [Legantis RH](https://legantis.net/logiciels/rh/): dossiers du personnel, contrats, congés, temps, notes de frais, recrutement, entretiens, formations ; sans module de paie. Tarifs sur https://pro.legantis.net/tarifs.
 - [Legantis Intervention](https://legantis.net/logiciels/intervention/): clients, sites, équipements, contrats de maintenance, bons, planning, rapport signé, lien de suivi client. Tarifs sur https://pro.legantis.net/tarifs.
@@ -45,6 +45,9 @@ Repères :
 
 - [Combien coûte un site web au Maroc en 2026 ?](https://legantis.net/prix-site-web-maroc/): prix publiés par des prestataires installés au Maroc, type de site par type de site, ce qui fait varier un devis, frais annuels et questions à poser.
 - [Logiciel sur mesure ou standard : que choisir au Maroc ?](https://legantis.net/logiciel-sur-mesure-ou-standard/): quand un logiciel du commerce suffit, quand le sur-mesure se justifie, le cas des commandes des distributeurs, le coût sur trois ans.
+- [Répartition des charges de copropriété au Maroc](https://legantis.net/logiciels/syndic/repartition-charges-copropriete/): quote-part de chaque lot (loi 18-00), calcul d'un appel de fonds, budget, encaissements et impayés, avec un modèle Excel gratuit sans inscription.
+- [Quittance de loyer au Maroc : la règle et un modèle Excel](https://legantis.net/logiciels/immobilier/quittance-de-loyer-maroc/): le reçu prévu par l'article 11 de la loi 67-12, les mentions à porter, un modèle Excel gratuit de suivi des loyers et de quittance.
+- [Congés payés au Maroc : calcul et tableau Excel gratuit](https://legantis.net/logiciels/rh/gestion-des-conges-maroc/): droit au congé selon les articles 231 à 246 du Code du travail, jours décomptés, ancienneté, avec un tableau Excel gratuit de suivi des soldes.
 
 ## Démarrer un projet
 

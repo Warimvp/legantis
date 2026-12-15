@@ -67,9 +67,11 @@ const visible = (page, s) => page.locator(s).isVisible();
   const ctx = await contexte(); const page = await ctx.newPage();
   const erreurs = []; page.on('pageerror', e => erreurs.push(e.message));
   await page.goto(ORIGINE + '/');
-  await page.click('.ouverture .bouton--plein');
+  // Parcours commercial (15/12/2026) : deux chemins. Le logiciel prêt ouvre l'essai de Legantis Pro (hors de ce banc), le sur-mesure le simulateur.
+  verifier('chemin « logiciel prêt » : essai de Legantis Pro', await page.locator('.chemin--pro .bouton--plein').getAttribute('href') === 'https://pro.legantis.net/essai');
+  await page.click('.chemin:not(.chemin--pro) .bouton');
   await page.waitForURL('**/estimer-mon-projet/');
-  verifier('le bouton de l\'ouverture mène au simulateur', page.url().endsWith('/estimer-mon-projet/'));
+  verifier('le chemin « sur mesure » de l\'ouverture mène au simulateur', page.url().endsWith('/estimer-mon-projet/'));
   verifier('étape 1 seule visible', await visible(page, '[data-etape="1"]') && !(await visible(page, '[data-etape="2"]')));
   await page.click('[data-suite]');
   verifier('Continuer sans choix : reste à l\'étape 1', await visible(page, '[data-etape="1"]'));
@@ -256,7 +258,7 @@ const visible = (page, s) => page.locator(s).isVisible();
   verifier('formule choisie dans l\'objet du mail', envois[0]?.subject === 'Demande de devis — Site Visibilité — Sara Test', envois[0]?.subject);
   verifier('ligne de suivi complète, formule dans la colonne Demande', /\tfacebook \/ lancement\tPage d'offre de lancement · Site Visibilité · Site vitrine\t5 000 à 15 000 MAD\t/.test(t), t);
   await page.goto(ORIGINE + '/?utm_source=instagram&utm_campaign=bio');
-  const lien = await page.getAttribute('.ouverture .bouton--plein', 'href');
+  const lien = await page.getAttribute('.chemin:not(.chemin--pro) .bouton', 'href');   // le chemin « sur mesure » (15/12/2026)
   verifier('UTM transmis au lien du simulateur, sans stockage', lien.includes('utm_source=instagram') && lien.includes('utm_campaign=bio'), lien);
   verifier('aucun stockage local', await page.evaluate(() => localStorage.length + sessionStorage.length) === 0);
   verifier('UTM ajouté au formulaire de l\'accueil', await page.locator('#devis form input[name="utm_source"]').inputValue() === 'instagram');

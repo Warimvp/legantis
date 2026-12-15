@@ -19,9 +19,11 @@ Prix ou hypothèses de prix, prospects, stratégie commerciale, état réel des 
 - `worker/` : Worker des formulaires, tests dans `worker/test/`, mise en service dans `worker/README.md`.
 - Avis clients : `/donner-mon-avis/` et `/en/leave-a-review/` (hors index, non reliées), Worker `POST /avis`, publication manuelle : `docs/avis-clients.md`.
 - Fiches Legantis Pro : `/logiciels/<application>/` (e-doc, rh, intervention, auto, btp, immobilier, syndic), liste `FICHES_PRO` de `controles_site.py`. Fonctions relevées dans le code de legantis-pro, limites écrites, aucun prix (lien vers `https://pro.legantis.net/tarifs`).
+- Guides métier des fiches : `/logiciels/<fiche>/<guide>/` (syndic, immobilier, rh ; liste `GUIDES_PRO` de `controles_site.py`, un guide par intention), sources officielles datées, modèle `.xlsx` gratuit à côté de la page, généré par `outils/modeles_xlsx.py` (`~/.local/bin/uv run --no-project --with openpyxl python outils/modeles_xlsx.py`), formules éprouvées par `outils/test_modeles_xlsx.py` (recalcul LibreOffice ; `SABOTAGE=1` doit échouer).
 - Étude de cas Joutia : `/etude-de-cas-joutia/`, produit interne, aucun chiffre d'utilisation. `controles_site.py` refuse sur toute page qui nomme Joutia : chiffre d'usage, « protection acheteurs », notifications push, « conçu par Legantis », App Store hors `/ma/` (sabotages dans `sabotages_controles_logiciels.py`).
 - Recrutement : `/stage-commercial-casablanca/` (offre de stage balisée `JobPosting`, candidature par e-mail, paragraphe `#candidatures` des mentions légales). Une offre expirée fait échouer `controles_site.py` : retirer la page ou repousser la date.
-- `config/commercial.json` : valeurs commerciales de production, appliquées à `site/` par `outils/commercial.py`.
+- `config/commercial.json` : valeurs commerciales de production, appliquées à `site/` par `outils/commercial.py`. Le bloc `pro` porte la grille Legantis Pro recopiée de pro.legantis.net/tarifs (blocs `<!-- commercial:pro-… -->`), seuls montants Pro admis.
+- Navigation (barre, menu plein écran, colonne Logiciels du pied, barre d'appel) : écrite dans toutes les pages par `python3 outils/navigation.py` (`--verifier` : 0 page à réécrire). Sur une fiche ou un guide, tout lien d'essai garde `?logiciel=<fiche>` ; `controles_site.py` refuse un lien vers l'accueil du portail.
 - `mesure/` : mesure préparée, non activée. `docs/` : modes d'emploi techniques.
 - `outils/` : contrôles du site.
 
@@ -101,6 +103,20 @@ python3 outils/sabotages_controles_accueil.py
 
 ```bash
 python3 outils/sabotages_controles_logiciels.py
+```
+
+```bash
+python3 outils/sabotages_controles_guides.py
+```
+
+Les prix de Legantis Pro affichés sur le site (`config/commercial.json`, bloc `pro`) doivent être ceux de https://pro.legantis.net/tarifs :
+
+```bash
+python3 outils/test_grille_pro.py
+```
+
+```bash
+~/.local/bin/uv run --no-project --with openpyxl python outils/test_modeles_xlsx.py
 ```
 
 Sur le moteur de Safari : préfixer par `NAVIGATEUR=webkit TOUCHE_TAB=Alt+Tab`.
