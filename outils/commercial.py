@@ -249,7 +249,8 @@ def bloc_pro_depuis(config, params, prefixe):
 
 
 def bloc_pro_abonnements(config, params, prefixe):
-    """Les abonnements, en cartes compactes ; params logiciel=<fiche> : l'essai garde ce logiciel (essai?offre=…&logiciels=…)."""
+    """Les abonnements, en cartes compactes ; params logiciel=<fiche> : l'essai garde ce logiciel (essai?offre=…&logiciels=…),
+    « Composer mon abonnement » aussi (/tarifs?logiciel=<fiche>, lu par Legantis Pro depuis bef2904)."""
     pro = pro_valide(config)
     if not pro:
         return f'<p class="pro-abos-repli">Abonnements et tarifs&nbsp;: <a href="{PRO}/tarifs">pro.legantis.net/tarifs</a>.</p>'
@@ -270,7 +271,7 @@ def bloc_pro_abonnements(config, params, prefixe):
             f'<a class="bouton {"bouton--plein" if a.get("recommande") else "bouton--trait"}" href="{essai}">Essayer {echapper(a["nom"])} 30&nbsp;jours</a></li>')
     note = (f'<p class="pro-abos-note">Prix hors taxes, TVA de {pro["tva"]}&nbsp;% en sus. Logiciel supplémentaire&nbsp;: {montant(pro["logiciel_supplementaire"])}&nbsp;MAD&nbsp;HT/mois. '
             f'Facture à chaque période, réglée par virement&nbsp;: aucun prélèvement automatique. Essai de {pro["essai_jours"]}&nbsp;jours sans moyen de paiement. '
-            f'<a href="{PRO}/tarifs">Composer mon abonnement</a> (logiciels, utilisateurs, stockage, périodicité)&nbsp;: le total est calculé par Legantis Pro.</p>')
+            f'<a href="{PRO}/tarifs{"?logiciel=" + logiciel if logiciel else ""}">Composer mon abonnement</a> (logiciels, utilisateurs, stockage, périodicité)&nbsp;: le total est calculé par Legantis Pro.</p>')
     return f'<ul class="pro-abos" role="list">{"".join(cartes)}</ul>{note}'
 
 

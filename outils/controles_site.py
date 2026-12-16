@@ -848,6 +848,12 @@ for f in FICHES_PRO:
     for href in re.findall(r'href="https://pro\.legantis\.net/essai([^"]*)"', h):
         if not (href == f'?logiciel={f}' or re.fullmatch(r'\?offre=(essentiel|business|integral)&(amp;)?periode=(monthly|annual)&(amp;)?logiciels=' + re.escape(f), href)): echecs.append(f'{u}: lien d\'essai qui perd le choix du logiciel : essai{href}')
     for href in re.findall(r'href="(https://pro\.legantis\.net/?)"', h): echecs.append(f'{u}: lien vers l\'accueil général du portail ({href}) au lieu de l\'essai de {f}')
+    # Tarifs du logiciel (16/12/2026, Pro bef2904 lit /tarifs?logiciel=<fiche>) : « Choisir mon abonnement » et « Composer mon abonnement » ouvrent la
+    # grille avec CE logiciel déjà coché ; un lien /tarifs avec paramètre ne vise jamais un autre logiciel (le lien nu /tarifs reste permis).
+    for libelle in ('Choisir mon abonnement', 'Composer mon abonnement'):
+        if not re.search(r'href="https://pro\.legantis\.net/tarifs\?logiciel=' + re.escape(f) + r'"[^>]*>' + libelle, h): echecs.append(f'{u}: « {libelle} » ne mène pas à https://pro.legantis.net/tarifs?logiciel={f}')
+    for href in re.findall(r'href="https://pro\.legantis\.net/tarifs(\?[^"]*)"', h):
+        if href != f'?logiciel={f}': echecs.append(f'{u}: lien vers les tarifs d\'un autre choix que {f} : tarifs{href}')
     # Depuis la migration Pro 0047 (DC-20), RH, Intervention, BTP et Immobilier joignent leurs pièces sans E-Doc.
     if re.search(r'E-Doc doit être souscrit', t): echecs.append(f'{u}: dit encore qu\'E-Doc doit être souscrit pour joindre des pièces (faux depuis 0047)')
     if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers la page des logiciels')

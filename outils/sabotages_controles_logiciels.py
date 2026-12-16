@@ -31,6 +31,9 @@ T=[
  # Parcours commercial (15/12/2026) : le visiteur ne perd jamais son choix
  ('appel final de la fiche vers l\'accueil du portail',F,'bouton--grand" href="https://pro.legantis.net/essai?logiciel=auto"','bouton--grand" href="https://pro.legantis.net/"','accueil général du portail'),
  ('essai de la fiche vers un autre logiciel',F,'bouton--plein" href="https://pro.legantis.net/essai?logiciel=auto">Essayer 30 jours','bouton--plein" href="https://pro.legantis.net/essai?logiciel=btp">Essayer 30 jours','perd le choix du logiciel'),
+ ('« Choisir mon abonnement » revenu à l\'ancre de la page',F,'href="https://pro.legantis.net/tarifs?logiciel=auto">Choisir mon abonnement','href="#abonnements">Choisir mon abonnement','« Choisir mon abonnement » ne mène pas'),
+ ('« Composer mon abonnement » sans le logiciel',F,'href="https://pro.legantis.net/tarifs?logiciel=auto">Composer mon abonnement','href="https://pro.legantis.net/tarifs">Composer mon abonnement','« Composer mon abonnement » ne mène pas'),
+ ('tarifs de la fiche Auto avec un autre logiciel',F,'href="https://pro.legantis.net/tarifs?logiciel=auto">Choisir mon abonnement','href="https://pro.legantis.net/tarifs?logiciel=btp">Choisir mon abonnement','tarifs d\'un autre choix'),
  ('essai de la fiche sans logiciel',F,'bouton--plein" href="https://pro.legantis.net/essai?logiciel=auto">Essayer 30 jours','bouton--plein" href="https://pro.legantis.net/essai">Essayer 30 jours','perd le choix du logiciel'),
  ('démo d\'un autre logiciel dans le corps de la fiche (la navigation retirée n\'aveugle pas)',F,'demo?logiciel=auto">Voir la démo','demo?logiciel=btp">Voir la démo','lien de démonstration vers un autre logiciel'),
  ('montant hors des blocs Pro sur une fiche',F,'<p class="metier-prix fiche-prix">','<p class="metier-prix fiche-prix">Remise : 79 MAD. ','montant écrit dans la fiche'),
