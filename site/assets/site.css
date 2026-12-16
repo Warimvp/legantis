@@ -283,6 +283,8 @@ h2 em { font-style: normal; color: var(--tampon); }
 .capteurs { display: none; }
 .ouverture-corps { position: relative; z-index: 1; width: 100%; margin: auto; padding-top: 36px; padding-bottom: 36px; }
 .badge { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--filet); background: var(--carte); font: 500 0.74rem/1 var(--f-mono); letter-spacing: 0.04em; color: var(--gris); margin-bottom: 44px; animation: monter .8s var(--sortie) .2s both; }
+/* 16/12/2026 : à 375 px, « Essai gratuit 30 jours · sans moyen de paiement » dépassait d'un pixel ; resserré sous 380 px, toujours sur une ligne (le bouton principal reste au-dessus de la barre de contact). */
+@media (max-width: 380px) { .badge { gap: 8px; padding-inline: 12px; letter-spacing: 0.02em; } }
 .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tampon); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tampon) 18%, transparent), 0 0 10px color-mix(in srgb, var(--lueur) 75%, transparent); animation: pulser 4s ease-in-out infinite; }
 h1 { font-size: clamp(2.9rem, 8.4vw, 7.4rem); margin: 0 0 40px; perspective: 1000px; }
 h1 .ligne { display: block; padding-bottom: .04em; }
@@ -1019,6 +1021,10 @@ a.badge { text-decoration: none; transition: border-color .2s, color .2s; }
   .preuve, .suite { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 901px) { .suite:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* quatre prestations voisines : 2 × 2 */
+/* Accueil (16/12/2026) : prestations sur devis et ressources en trois colonnes resserrées, pour alléger la seconde moitié de la page. */
+#services .suite, #ressources .suite { gap: 12px; }
+#services .suite a, #ressources .suite a { gap: 6px; padding: 16px 20px 18px; }
+@media (min-width: 1024px) { #services .suite, #ressources .suite { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .service-cta { margin-left: 44px; } }
 
 /* ── Adaptations ───────────────────────────────────────────── */
@@ -1825,6 +1831,12 @@ html[dir="rtl"] .metier-points li::before { transform: rotate(45deg) scaleX(-1);
 .parcours-etapes li { counter-increment: etape; position: relative; padding-inline-start: 34px; font-size: 0.95rem; line-height: 1.45; }
 .parcours-etapes li::before { content: counter(etape); position: absolute; inset-inline-start: 0; inset-block-start: 0; inline-size: 22px; block-size: 22px; display: grid; place-items: center; border: 1px solid var(--filet); border-radius: 50%; font: 500 0.72rem/1 var(--f-mono); color: var(--gris); }
 .parcours-voie .bouton { align-self: flex-start; margin-block-start: auto; }
+/* Parcours C (16/12/2026) : le projet sur mesure en quatre étapes, en tête de la section « Sur mesure » de l'accueil ; une ligne dès 820 px. */
+.parcours-voie--ligne { margin-block-end: clamp(28px, 4vw, 44px); }
+.parcours-etapes b { font-weight: 600; color: var(--encre); }
+@media (min-width: 820px) { .parcours-voie--ligne .parcours-etapes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+/* La carte « Commandes » et les prestations sur devis suivent les trois cartes de la section « Sur mesure » (ancienne section « Offres »). */
+#services .offre-phare { margin-block-start: clamp(36px, 5vw, 56px); }
 
 /* abonnements */
 .pro-abos { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }

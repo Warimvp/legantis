@@ -866,6 +866,17 @@ for f in FICHES_PRO:
 # fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
 # montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
 GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc'}
+# Architecture de l'accueil FR (16/12/2026, maquette « vue d'ensemble » rendue dans l'identité Legantis) : une seule section « Sur mesure » (l'ancienne
+# section « Offres » y est fondue, plus de doublon), ouverte par le parcours C en quatre étapes ; une section Ressources qui mène à chaque guide métier.
+if BASE in pages:
+    h = open(fichier(BASE), encoding='utf-8').read()
+    if 'id="offres"' in h: echecs.append(f'{BASE}: section « Offres » revenue (fondue dans « Sur mesure » depuis le 16/12/2026)')
+    sm = re.search(r'<section[^>]*id="services".*?</section>', h, re.S)
+    pc = sm and re.search(r'<div class="parcours-voie parcours-voie--ligne[^"]*">.*?<ol class="parcours-etapes">(.*?)</ol>', sm.group(0), re.S)
+    if not pc or len(re.findall(r'<li>', pc.group(1))) != 4: echecs.append(f'{BASE}: parcours C « Projet sur mesure » absent de la section Sur mesure ou sans ses quatre étapes')
+    rs = re.search(r'<section[^>]*id="ressources".*?</section>', h, re.S)
+    for f, g in GUIDES_PRO.items():
+        if not rs or f'href="logiciels/{f}/{g}/"' not in rs.group(0): echecs.append(f'{BASE}: section Ressources sans lien vers le guide logiciels/{f}/{g}/')
 guides_sm = sorted(u[len(BASE + 'logiciels/'):-1] for u in pages if u.startswith(BASE + 'logiciels/') and u[len(BASE + 'logiciels/'):-1].count('/') == 1)
 if guides_sm != sorted(f + '/' + g for f, g in GUIDES_PRO.items()): echecs.append(f'guides des logiciels du sitemap {guides_sm} ≠ {sorted(f + "/" + g for f, g in GUIDES_PRO.items())}')
 for f, g in GUIDES_PRO.items():

@@ -14,6 +14,10 @@ def essai(nom, fichier, ancien, nouveau, attendu):
     shutil.rmtree(t)
     return ok
 T=[
+ ('accueil : section « Offres » revenue','site/index.html','<section class="section section--2" id="comparer"','<section class="section" id="offres"></section><section class="section section--2" id="comparer"','section « Offres » revenue'),
+ ('accueil : parcours C à trois étapes','site/index.html','<li><b>Développement et livraison</b> par la même équipe, code source remis</li>','','parcours C'),
+ ('accueil : parcours C retiré','site/index.html','parcours-voie parcours-voie--ligne','parcours-voie','parcours C'),
+ ('accueil : ressources sans le guide RH','site/index.html','<li><a href="logiciels/rh/gestion-des-conges-maroc/"><b>Congés payés au Maroc</b>','<li><a href="logiciels/rh/"><b>Congés payés au Maroc</b>','section Ressources sans lien vers le guide logiciels/rh/'),
  ('contact rapide : champ contact renommé','site/index.html','name="contact" type="text"','name="courriel" type="text"','contact rapide : champs'),
  ('contact rapide : parcours retiré','site/index.html','<input type="hidden" name="parcours" value="rapide">','','champs cachés parcours=rapide'),
  ('contact rapide : message de succès retiré','site/index.html','id="rappel-envoye"','id="rappel-ok"','rappel-envoye'),
