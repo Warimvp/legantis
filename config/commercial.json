@@ -59,12 +59,12 @@
   "_mise_en_avant": "Pages indexées autorisées à citer le prix d'appel du Site Visibilité et à relier /offre-lancement/ dans leur contenu (candidat du 08/11/2026, NON publié : décision D11a du propriétaire). Les entrées de menu et de pied « Offre Visibilité » sont admises partout. Absent : la page d'offre reste isolée.",
   "mise_en_avant": ["", "creation-site-web-casablanca/", "prix-site-web-maroc/"],
   "pro": {
-    "_lire": "Grille des abonnements Legantis Pro, recopiée de https://pro.legantis.net/tarifs (grille v4, migrations 0042 et 0043 de legantis-pro) : le serveur de Pro calcule les prix, le site ne fait que les afficher. Publication de ces montants sur legantis.net décidée par le propriétaire le 15/12/2026. outils/avant_production.py --complet les compare à la page en ligne.",
-    "valide": true, "source": "https://pro.legantis.net/tarifs", "regime": "HT", "tva": 20, "essai_jours": 30, "logiciel_supplementaire": 99,
+    "_lire": "Grille des abonnements Legantis Pro, recopiée de https://pro.legantis.net/tarifs (grille v4, migrations 0042 et 0043 de legantis-pro) : le serveur de Pro calcule les prix, le site ne fait que les afficher. Publication de ces montants sur legantis.net décidée par le propriétaire le 15/12/2026. outils/avant_production.py --complet les compare à la page en ligne. TTC (ttc_mensuel, ttc_annuel) : chaînes décimales recopiées le 17/12/2026 du champ « cards » de https://pro.legantis.net/api/v1/tarifs (calcul du serveur de Pro, TVA 20 %), jamais recalculées ici ; outils/grille_pro.py les compare à l'API et à la page.",
+    "valide": true, "source": "https://pro.legantis.net/tarifs", "source_api": "https://pro.legantis.net/api/v1/tarifs", "regime": "HT", "tva": 20, "essai_jours": 30, "logiciel_supplementaire": 99,
     "abonnements": [
-      { "id": "essentiel", "nom": "Essentiel", "mensuel": 99, "annuel": 990, "logiciels": 1, "utilisateurs": 5, "stockage_go": 10, "accroche": "Un logiciel au choix, avec toutes ses fonctions." },
-      { "id": "business", "nom": "Business", "mensuel": 249, "annuel": 2490, "logiciels": 3, "utilisateurs": 15, "stockage_go": 30, "accroche": "Trois logiciels au choix : le cœur de votre gestion.", "recommande": true },
-      { "id": "integral", "nom": "Intégral", "mensuel": 499, "annuel": 4990, "logiciels": 7, "utilisateurs": 40, "stockage_go": 100, "accroche": "Les sept logiciels de Legantis Pro. Stock et Comptabilité n'en font pas partie." }
+      { "id": "essentiel", "nom": "Essentiel", "mensuel": 99, "annuel": 990, "ttc_mensuel": "118.80", "ttc_annuel": "1188.00", "logiciels": 1, "utilisateurs": 5, "stockage_go": 10, "accroche": "Un logiciel au choix, avec toutes ses fonctions." },
+      { "id": "business", "nom": "Business", "mensuel": 249, "annuel": 2490, "ttc_mensuel": "298.80", "ttc_annuel": "2988.00", "logiciels": 3, "utilisateurs": 15, "stockage_go": 30, "accroche": "Trois logiciels au choix : le cœur de votre gestion.", "recommande": true },
+      { "id": "integral", "nom": "Intégral", "mensuel": 499, "annuel": 4990, "ttc_mensuel": "598.80", "ttc_annuel": "5988.00", "logiciels": 7, "utilisateurs": 40, "stockage_go": 100, "accroche": "Les sept logiciels de Legantis Pro. Stock et Comptabilité n'en font pas partie." }
     ]
   }
 }
