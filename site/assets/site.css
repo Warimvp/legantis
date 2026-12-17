@@ -1848,6 +1848,8 @@ html[dir="rtl"] .metier-points li::before { transform: rotate(45deg) scaleX(-1);
 .pro-abo-prix { margin: 0; font-size: 0.95rem; color: var(--gris); }
 .pro-abo-prix strong { font-size: 2.3rem; font-weight: 700; font-stretch: 112%; letter-spacing: -0.03em; color: var(--encre); margin-inline-end: 4px; }
 .pro-abo-prix span { margin-inline-start: 2px; }
+/* 17/12/2026 : montant TTC calculé par Legantis Pro (5aff4ff), sous le prix HT, sans le concurrencer. */
+.pro-abo-ttc { margin: -4px 0 0; font-size: 0.9rem; font-weight: 500; color: var(--encre); }
 .pro-abo-an { margin: 0; font: 500 0.76rem/1.4 var(--f-mono); color: var(--gris); }
 .pro-abo-accroche { margin: 4px 0 0; font-size: 0.93rem; line-height: 1.45; }
 .pro-abo ul { margin: 4px 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.92rem; color: var(--gris); }

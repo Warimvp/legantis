@@ -866,6 +866,21 @@ for f in FICHES_PRO:
 # fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
 # montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
 GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc'}
+# TTC des abonnements (17/12/2026) : chaque carte d'abonnement porte le montant TTC mensuel et annuel de config/commercial.json, recopié de l'API de
+# Legantis Pro (champ cards, 5aff4ff) et comparé à elle par outils/grille_pro.py. Le site n'en calcule aucun : la carte affiche la chaîne de la config.
+def _ttc(c):
+    m = re.fullmatch(r'(\d+)\.(\d{2})', c if isinstance(c, str) else '')
+    return (f'{int(m.group(1)):,}'.replace(',', '&nbsp;') + ('' if m.group(2) == '00' else ',' + m.group(2))) if m else None
+if PRO_VALIDE:
+    for u in pages:
+        h = open(fichier(u), encoding='utf-8').read()
+        for bloc in re.findall(r'<!-- commercial:pro-abonnements[^>]*-->(.*?)<!-- /commercial -->', h, re.S):
+            cartes = re.findall(r'<li class="pro-abo[ "].*?</a></li>', bloc, re.S)
+            if len(cartes) != len(_CONF_PRO['abonnements']): echecs.append(f'{u}: {len(cartes)} cartes d\'abonnement au lieu de {len(_CONF_PRO["abonnements"])}'); continue
+            for a, c in zip(_CONF_PRO['abonnements'], cartes):
+                m, n = _ttc(a.get('ttc_mensuel')), _ttc(a.get('ttc_annuel'))
+                if not m or f'<p class="pro-abo-ttc">soit {m}&nbsp;MAD&nbsp;TTC/mois</p>' not in c: echecs.append(f'{u}: carte {a["nom"]} sans son TTC mensuel de Legantis Pro')
+                if not n or f'({n}&nbsp;MAD&nbsp;TTC)' not in c: echecs.append(f'{u}: carte {a["nom"]} sans son TTC annuel de Legantis Pro')
 # Architecture de l'accueil FR (16/12/2026, maquette « vue d'ensemble » rendue dans l'identité Legantis) : une seule section « Sur mesure » (l'ancienne
 # section « Offres » y est fondue, plus de doublon), ouverte par le parcours C en quatre étapes ; une section Ressources qui mène à chaque guide métier.
 if BASE in pages:

@@ -15,6 +15,10 @@ def essai(nom, fichier, ancien, nouveau, attendu, tous=False):
     return ok
 F='site/logiciels/auto/index.html'
 T=[
+ ('carte sans TTC mensuel',F,'<p class="pro-abo-ttc">soit 298,80&nbsp;MAD&nbsp;TTC/mois</p>','','carte Business sans son TTC mensuel'),
+ ('TTC mensuel recalculé autrement',F,'soit 118,80&nbsp;MAD&nbsp;TTC/mois','soit 118,8&nbsp;MAD&nbsp;TTC/mois','carte Essentiel sans son TTC mensuel'),
+ ('carte sans TTC annuel',F,' (5&nbsp;988&nbsp;MAD&nbsp;TTC)','','carte Intégral sans son TTC annuel'),
+ ('accueil sans TTC','site/index.html','<p class="pro-abo-ttc">soit 598,80&nbsp;MAD&nbsp;TTC/mois</p>','','carte Intégral sans son TTC mensuel'),
  ('fiche sans lien vers les tarifs',F,'href="https://pro.legantis.net/tarifs"','href="https://pro.legantis.net/"','pas de lien vers https://pro.legantis.net/tarifs',True),
  ('fiche sans section des limites',F,'id="limites"','id="restrictions"','section #limites absente'),
  ('fiche avec un montant',F,'<p class="chapeau">','<p class="chapeau">Dès 199 MAD par mois. ','montant écrit dans la fiche'),

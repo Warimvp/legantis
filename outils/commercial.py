@@ -234,6 +234,14 @@ def bloc_contact_rapide(config, params, prefixe):
 PRO = 'https://pro.legantis.net'
 
 
+def montant_ttc(chaine):
+    """Montant TTC tel que Legantis Pro le calcule (chaîne décimale « 118.80 ») : mis en forme, jamais recalculé. « 1188.00 » → « 1&nbsp;188 », « 118.80 » → « 118,80 »."""
+    m = re.fullmatch(r'(\d+)\.(\d{2})', chaine if isinstance(chaine, str) else '')
+    if not m:
+        raise SystemExit(f'pro : montant TTC invalide {chaine!r} (attendu une chaîne décimale « 118.80 », recopiée de l\'API de Legantis Pro)')
+    return montant(int(m.group(1))) + ('' if m.group(2) == '00' else ',' + m.group(2))
+
+
 def pro_valide(config):
     pro = config.get('pro') or {}
     return pro if pro.get('valide') is True and pro.get('abonnements') else None
@@ -265,11 +273,12 @@ def bloc_pro_abonnements(config, params, prefixe):
         cartes.append(
             f'<li class="pro-abo{" pro-abo--recommande" if a.get("recommande") else ""}">{marque}<h3>{echapper(a["nom"])}</h3>'
             f'<p class="pro-abo-prix"><strong>{montant(a["mensuel"])}</strong> MAD {echapper(pro["regime"])}<span>/mois</span></p>'
-            f'<p class="pro-abo-an">ou {montant(a["annuel"])} MAD {echapper(pro["regime"])}/an, deux mois offerts</p>'
+            f'<p class="pro-abo-ttc">soit {montant_ttc(a["ttc_mensuel"])}&nbsp;MAD&nbsp;TTC/mois</p>'
+            f'<p class="pro-abo-an">ou {montant(a["annuel"])} MAD {echapper(pro["regime"])}/an ({montant_ttc(a["ttc_annuel"])}&nbsp;MAD&nbsp;TTC), deux mois offerts</p>'
             f'<p class="pro-abo-accroche">{echapper(a["accroche"])}</p>'
             f'<ul><li>{nb}</li><li>{a["utilisateurs"]} utilisateurs</li><li>{a["stockage_go"]} Go de documents</li></ul>'
             f'<a class="bouton {"bouton--plein" if a.get("recommande") else "bouton--trait"}" href="{essai}">Essayer {echapper(a["nom"])} 30&nbsp;jours</a></li>')
-    note = (f'<p class="pro-abos-note">Prix hors taxes, TVA de {pro["tva"]}&nbsp;% en sus. Logiciel supplémentaire&nbsp;: {montant(pro["logiciel_supplementaire"])}&nbsp;MAD&nbsp;HT/mois. '
+    note = (f'<p class="pro-abos-note">Prix hors taxes&nbsp;; les montants TTC (TVA de {pro["tva"]}&nbsp;% comprise) sont ceux que calcule Legantis Pro. Logiciel supplémentaire&nbsp;: {montant(pro["logiciel_supplementaire"])}&nbsp;MAD&nbsp;HT/mois. '
             f'Facture à chaque période, réglée par virement&nbsp;: aucun prélèvement automatique. Essai de {pro["essai_jours"]}&nbsp;jours sans moyen de paiement. '
             f'<a href="{PRO}/tarifs{"?logiciel=" + logiciel if logiciel else ""}">Composer mon abonnement</a> (logiciels, utilisateurs, stockage, périodicité)&nbsp;: le total est calculé par Legantis Pro.</p>')
     return f'<ul class="pro-abos" role="list">{"".join(cartes)}</ul>{note}'
