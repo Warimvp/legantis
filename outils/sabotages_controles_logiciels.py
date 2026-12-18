@@ -50,5 +50,10 @@ T=[
  ('Joutia : protection acheteurs','site/etude-de-cas-joutia/index.html','<p>L\'acheteur et le vendeur discutent','<p>Protection acheteurs incluse. L\'acheteur et le vendeur discutent','« protection acheteurs »'),
  ('Joutia : conçue par Legantis','site/etude-de-cas-joutia/index.html','<p>L\'application iPhone, l\'application Android et le site web.</p>','<p>Conçue par Legantis pour iPhone, Android et le web.</p>','« conçu par Legantis »'),
  ('Joutia : App Store hors du Maroc','site/etude-de-cas-joutia/index.html','https://apps.apple.com/ma/app/joutia/','https://apps.apple.com/app/joutia/','hors de la boutique marocaine',True),
+ # Application terrain d'Intervention (18/12/2026)
+ ('Intervention : application terrain retirée','site/logiciels/intervention/index.html','<h3>Application terrain</h3>','<h3>Saisie mobile</h3>','application terrain hors ligne absente'),
+ ('Intervention : FAQ revenue à « ni de mode hors ligne »','site/logiciels/intervention/index.html','sans rien installer.','sans rien installer, ni de mode hors ligne.','pas de mode hors ligne'),
+ ('Intervention : limite revenue à « pas d\'application hors ligne »','site/logiciels/intervention/index.html','pas de version à installer sur Windows. Sans réseau','pas de version à installer sur Windows, pas d\'application hors ligne. Sans réseau','pas de mode hors ligne'),
+ ('accueil : FAQ revenue à « ni d\'application hors ligne »','site/index.html','Il n\'existe pas de version à installer sur Windows. Sans réseau','Il n\'existe pas de version à installer sur Windows ni d\'application hors ligne. Sans réseau','aucune application hors ligne'),
 ]
 n=sum(essai(*t) for t in T); print(n,'sabotages détectés sur',len(T)); sys.exit(0 if n==len(T) else 1)

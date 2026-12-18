@@ -859,6 +859,11 @@ for f in FICHES_PRO:
     if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers la page des logiciels')
     if BASE + 'logiciels/' in pages and f + '/' not in pages[BASE + 'logiciels/'].hrefs: echecs.append(f'{BASE}logiciels/: aucun lien vers la fiche {f}/')
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
+    # Application terrain d'Intervention (Pro fac699f, déployée le 17/12/2026) : la fiche la présente, et ni elle ni l'accueil ne disent plus
+    # que Legantis Pro n'a aucun mode hors ligne. Les autres fiches gardent « pas d'application hors ligne » (vrai pour elles).
+    if f == 'intervention':
+        if not re.search(r'<li class="epreuve"><h3>Application terrain</h3>', h): echecs.append(f'{u}: application terrain hors ligne absente de la fiche Intervention')
+        if re.search(r"pas d'application hors ligne|ni de mode hors ligne", t, re.I): echecs.append(f'{u}: dit encore qu\'il n\'y a pas de mode hors ligne (faux depuis le 17/12/2026)')
 # ── Guides métier des fiches Legantis Pro (13/12/2026, clusters SEO) ──────────────────────────────────────────────────────────────────────
 # Un guide par fiche au plus, sous /logiciels/<fiche>/<guide>/, avec une ressource gratuite (.xlsx sans inscription). Une intention = une page :
 # liste GUIDES_PRO exacte (un guide en trop ou absent du sitemap échoue). Pour chaque guide : lien vers sa fiche (../) et lien retour depuis elle,
@@ -883,6 +888,7 @@ if PRO_VALIDE:
                 if not n or f'({n}&nbsp;MAD&nbsp;TTC)' not in c: echecs.append(f'{u}: carte {a["nom"]} sans son TTC annuel de Legantis Pro')
 # Architecture de l'accueil FR (16/12/2026, maquette « vue d'ensemble » rendue dans l'identité Legantis) : une seule section « Sur mesure » (l'ancienne
 # section « Offres » y est fondue, plus de doublon), ouverte par le parcours C en quatre étapes ; une section Ressources qui mène à chaque guide métier.
+if BASE in pages and re.search(r"ni d'application hors ligne", visible(open(fichier(BASE), encoding='utf-8').read())): echecs.append(f'{BASE}: la FAQ dit encore que Legantis Pro n\'a aucune application hors ligne (application terrain d\'Intervention depuis le 17/12/2026)')
 if BASE in pages:
     h = open(fichier(BASE), encoding='utf-8').read()
     if 'id="offres"' in h: echecs.append(f'{BASE}: section « Offres » revenue (fondue dans « Sur mesure » depuis le 16/12/2026)')
