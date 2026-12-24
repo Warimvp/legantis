@@ -574,12 +574,12 @@ for chemin in glob.glob(os.path.join(RACINE, '**', '*.html'), recursive=True):
     t_nom = open(chemin, encoding='utf-8').read()
     for motif in ('Al Khawarizmi', 'Nadia El Amrani', 'Yassine Bennani', '35 élèves', '180 MAD'):
         if motif in t_nom: echecs.append(f'{os.path.relpath(chemin, RACINE)}: donnée de démonstration présentée hors démonstration : « {motif} »')
-# Référencement de l'accueil FR : « création de sites web » (Casablanca, Maroc) reste dans le titre et la description, sans bourrage (au plus 20 occurrences de « site(s) web » dans le texte visible).
+# Référencement de l'accueil FR : « création de sites web » et « Maroc » (tout le pays, décision du propriétaire du 24/12/2026) restent dans le titre et la description, sans bourrage (au plus 20 occurrences de « site(s) web » dans le texte visible).
 if BASE in pages:
     accueil = open(fichier(BASE), encoding='utf-8').read()
     titre_accueil = (re.search(r'<title>(.*?)</title>', accueil, re.S) or [None, ''])[1]
     desc_accueil = (re.search(r'<meta name="description" content="(.*?)"', accueil, re.S) or [None, ''])[1]
-    if not (titre_accueil.startswith('Création de sites web') and 'Casablanca' in titre_accueil): echecs.append(f'{BASE}: titre « {titre_accueil} » : « Création de sites web » en tête et « Casablanca » attendus')
+    if not (titre_accueil.startswith('Création de sites web') and 'Maroc' in titre_accueil): echecs.append(f'{BASE}: titre « {titre_accueil} » : « Création de sites web » en tête et « Maroc » attendus')
     if not ('Création de sites web' in desc_accueil and 'Maroc' in desc_accueil): echecs.append(f'{BASE}: description sans « Création de sites web » ou sans « Maroc »')
     if len(re.findall(r'sites? web', re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)\b.*?</\1>', '', accueil, flags=re.S)), re.I)) > 20: echecs.append(f'{BASE}: « site(s) web » plus de 20 fois dans le texte visible (sur-optimisation)')
 FORMULATIONS_PRODUITS = (r'con[çc]us?,? d[ée]velopp[ée]s? et maintenus? par Legantis', r'designed, built and maintained by Legantis', r'Des produits publi[ée]s', r'Published products', r'Ostad est au stade du lancement', r'Ostad is at launch stage')

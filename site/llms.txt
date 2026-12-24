@@ -1,6 +1,6 @@
 # Legantis
 
-> Legantis (LEGANTIS DIGITAL SERVICE SAS) est une agence web et un studio de développement à Casablanca, au Maroc. Elle conçoit sur mesure des sites web et e-commerce, des applications web et mobiles (iPhone et Android) et des logiciels de gestion, en français et en arabe. Devis gratuit et sans engagement.
+> Legantis (LEGANTIS DIGITAL SERVICE SAS) est une agence web et un studio de développement à Casablanca, au Maroc. Elle conçoit sur mesure des sites web et e-commerce, des applications web et mobiles (iPhone et Android) et des logiciels de gestion, en français et en arabe, pour les entreprises de tout le Maroc. Devis gratuit et sans engagement.
 
 Repères :
 
@@ -12,15 +12,15 @@ Repères :
 
 ## Prestations
 
-- [Création de site web sur mesure à Casablanca](https://legantis.net/creation-site-web-casablanca/): site vitrine, catalogue, boutique en ligne ou refonte, en français et en arabe.
+- [Création de site web au Maroc](https://legantis.net/creation-site-web-casablanca/): site vitrine, catalogue, boutique en ligne ou refonte, en français et en arabe.
 - [Site e-commerce et marketplace au Maroc](https://legantis.net/e-commerce-marketplace-maroc/): boutiques en ligne et marketplaces multivendeurs, catalogue, commandes, paiement à la livraison.
 - [Application web sur mesure au Maroc](https://legantis.net/application-web-maroc/): plateformes, espaces clients, tableaux de bord.
-- [Application mobile iPhone et Android à Casablanca](https://legantis.net/application-mobile-casablanca/): publication sur l'App Store et Google Play, fonctionnement hors connexion, français et arabe.
+- [Application mobile iPhone et Android au Maroc](https://legantis.net/application-mobile-casablanca/): publication sur l'App Store et Google Play, fonctionnement hors connexion, français et arabe.
 - [Logiciel métier sur mesure au Maroc](https://legantis.net/logiciel-sur-mesure-maroc/): caisse, gestion, suivi de terrain, outils internes.
 - [Logiciel de commandes et de stock pour distributeurs](https://legantis.net/commandes/): commandes, clients et stock au même endroit pour les distributeurs et grossistes, à la place de WhatsApp et d'Excel.
 - [Automatisation et intégrations API](https://legantis.net/automatisation-integrations-maroc/): automatisation de processus, tableaux de bord, échanges entre logiciels.
 - [Conseil et reprise d'application existante](https://legantis.net/conseil-reprise-application-maroc/): cadrage, audit de sécurité et de qualité, conformité à la loi 09-08, reprise et modernisation.
-- [Partenariat et sous-traitance technique](https://legantis.net/partenaires-sous-traitance/): développement web et mobile pour les agences, cabinets et intégrateurs, dans un cadre écrit.
+- [Sous-traitance digitale au Maroc](https://legantis.net/partenaires-sous-traitance/): développement web et mobile pour les agences, cabinets et intégrateurs, dans un cadre écrit.
 
 ## Produits édités par Legantis
 
@@ -62,7 +62,7 @@ Repères :
 
 ## English
 
-- [Home](https://legantis.net/en/): websites, business software and web and mobile apps built to order in Casablanca.
+- [Home](https://legantis.net/en/): websites, business software and web and mobile apps built to order in Morocco.
 - [Website development](https://legantis.net/en/website-development-casablanca/)
 - [Web application development](https://legantis.net/en/web-app-morocco/)
 - [Mobile app development](https://legantis.net/en/mobile-app-casablanca/)

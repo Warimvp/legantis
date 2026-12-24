@@ -21,6 +21,7 @@ const serveur = http.createServer((q, r) => { let f = path.join(RACINE, decodeUR
     const png = path.join(tmp, nom + '.png');
     await page.screenshot({ path: png });
     execFileSync('cwebp', ['-quiet', '-q', '80', '-resize', '640', '400', png, '-o', path.join(RACINE, 'assets/captures', `demo-${nom}.webp`)]);
+    if (['restaurant', 'services'].includes(nom)) execFileSync('cwebp', ['-quiet', '-q', '78', png, '-o', path.join(RACINE, 'assets/captures', `demo-${nom}-1280.webp`)]);   // écrans denses : srcset de /creation-site-web-casablanca/
     console.log(nom, fs.statSync(path.join(RACINE, 'assets/captures', `demo-${nom}.webp`)).size, 'octets');
   }
   await b.close();

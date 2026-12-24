@@ -1461,6 +1461,8 @@ body.page-offre:has(.contact-rapide) .pied--court { padding-bottom: 96px; }
 }
 .projets--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .projets--2 { grid-template-columns: minmax(0, 1fr); } }
+.projets-suite { margin: 28px 0 0; }   /* lien vers /realisations/ sous les deux exemples de /creation-site-web-casablanca/ */
+#prix .prestation :is(.prestation-prix, .suivre) { margin-block-end: 22px; }   /* le bouton est calé en bas de la carte (marge auto) : sans cela il touche l'étiquette ou le lien */
 .faits-ligne { font: 500 0.72rem/1.5 var(--f-mono); }
 .insecable { white-space: nowrap; }
 .sur-devis-titre { display: block; margin-bottom: 18px; }
