@@ -1876,3 +1876,51 @@ html[dir="rtl"] .metier-points li::before { transform: rotate(45deg) scaleX(-1);
 .fiche-capture img { display: block; inline-size: 100%; block-size: auto; }
 .fiche-capture figcaption { margin-block-start: 10px; font-size: 0.9rem; color: var(--gris); }
 #abonnements { margin-block-start: 40px; scroll-margin-block-start: 90px; }
+
+/* ── Legantis Sign (25/12/2026) : démonstration enregistrée ──────────────────────────────────────────────────────────
+   Un document de test à gauche, son rapport à droite. Sans script : des boutons radio et :has() ; un navigateur sans :has() montre
+   les cinq rapports à la suite et masque le choix. Le verdict est un cachet (.cachet) ; son texte, sa couleur et son filet changent
+   ensemble, jamais la couleur seule. Propriétés logiques seulement. */
+.essai { display: grid; gap: 28px; }
+.essai-choix { min-inline-size: 0; margin: 0; padding: 0; border: 0; border-block-end: 1px solid var(--filet); position: relative; }
+.essai-choix legend { padding: 0; margin-block-end: 12px; font-weight: 650; }
+.essai-choix input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; margin: 0; }
+.essai-choix label { display: grid; gap: 2px; padding: 14px 16px 15px 20px; border-block-start: 1px solid var(--filet); border-inline-start: 4px solid transparent; cursor: pointer; }
+.essai-choix label b { font-weight: 600; line-height: 1.3; }
+.essai-choix label span { color: var(--gris); font-size: 0.9rem; line-height: 1.4; }
+.essai-choix input:checked + label { border-inline-start-color: var(--tampon); background: var(--carte); }
+.essai-choix input:checked + label b { color: var(--tampon); }
+.essai-choix input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: -3px; }
+@media (hover: hover) { .essai-choix label:hover b { color: var(--tampon); } }
+.essai-rapports { min-inline-size: 0; display: grid; gap: 28px; }
+.rapport { background: var(--carte); border: 1px solid var(--filet); border-radius: 6px; box-shadow: var(--ombre); padding: clamp(20px, 3vw, 38px); overflow-x: clip; }   /* clip : le coup de tampon agrandit le cachet de moitié et ferait défiler la page de côté */
+.rapport-tete { display: grid; gap: 22px; justify-items: start; padding-block-end: 26px; }
+.rapport-tete h3 { font-weight: 650; font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.15; font-stretch: 110%; letter-spacing: -0.02em; }
+.rapport-signataire { margin-block-start: 6px; color: var(--gris); font-size: 0.94rem; }
+.rapport-clair { margin-block-start: 14px; max-inline-size: 46ch; }
+.rapport .cachet { --angle: -4deg; margin: 6px 4px; min-inline-size: 14.5rem; font-size: 0.74rem; animation-delay: .1s; }
+.rapport .cachet b { font-size: 1.24rem; }
+.cachet--echec { color: var(--alerte); }
+.cachet--doute { color: var(--gris); border-style: dashed; outline-style: dashed; }
+.rapport-lignes { list-style: none; margin: 0; padding: 0; }
+.rapport-ligne { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; column-gap: 14px; row-gap: 3px; align-items: baseline; padding-block: 13px; border-block-start: 1px solid var(--filet); }
+.rapport-ligne svg { inline-size: 20px; block-size: 20px; align-self: center; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rapport-ligne h4 { font-weight: 600; font-size: 1rem; line-height: 1.35; }
+.rapport-ligne p { grid-column: 2 / -1; color: var(--gris); font-size: 0.94rem; line-height: 1.5; }
+.rapport-etat { font-size: 0.88rem; font-weight: 600; }
+.rapport-ligne--verifie :is(svg, .rapport-etat) { color: var(--tampon); }
+.rapport-ligne--echec :is(svg, .rapport-etat) { color: var(--alerte); }
+.rapport-ligne--attention :is(svg, .rapport-etat) { color: var(--encre); }
+.rapport-ligne--attention svg { background: var(--ambre); color: var(--sur-ambre); border-radius: 50%; }
+.rapport-ligne:is(.rapport-ligne--indetermine, .rapport-ligne--absent) :is(svg, .rapport-etat) { color: var(--gris); }
+@supports selector(:has(*)) {
+  .essai:has(#essai-1:checked) .rapport:not(#rapport-1), .essai:has(#essai-2:checked) .rapport:not(#rapport-2), .essai:has(#essai-3:checked) .rapport:not(#rapport-3),
+  .essai:has(#essai-4:checked) .rapport:not(#rapport-4), .essai:has(#essai-5:checked) .rapport:not(#rapport-5) { display: none; }
+}
+@supports not selector(:has(*)) { .essai-choix { display: none; } }
+@media (min-width: 720px) { .rapport-tete { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+@media (min-width: 1000px) {
+  .essai { grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 60px); align-items: start; }
+  .essai-choix { position: sticky; inset-block-start: calc(var(--barre) + 24px); }
+}
+@media print { .essai-choix { display: none; } .rapport { break-inside: avoid; box-shadow: none; } }

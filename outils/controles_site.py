@@ -979,6 +979,46 @@ for u in pages:
 if BASE + 'logiciels/' in pages and 'href="https://demo-pro.legantis.net/demo"' not in open(fichier(BASE + 'logiciels/'), encoding='utf-8').read():
     echecs.append(f'{BASE}logiciels/: pas de lien vers la démonstration de Legantis Pro')
 
+# Legantis Sign (25/12/2026) : page de présentation d'un logiciel PAS OUVERT, avec cinq résultats de laboratoire enregistrés. La loi 43-20 punit la publicité
+# qui laisse croire à un agrément (art. 72) et le service rendu sans déclaration (art. 63) : la page ne reçoit aucun fichier, ne vend rien, n'affirme ni
+# agrément ni valeur juridique, et chaque verdict affiché découle de ses huit lignes.
+SIGN = BASE + 'legantis-sign/'
+if SIGN in pages:
+    h = open(fichier(SIGN), encoding='utf-8').read()
+    corps = re.search(r'<main id="contenu".*?</main>', h, re.S).group(0)
+    t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', corps).replace('&nbsp;', ' '))
+    for phrase in ('En développement, pas encore ouvert', 'sur des documents fictifs', 'résultats enregistrés le', 'rien n\'est analysé sur cette page',
+                   'Legantis n\'est pas un prestataire agréé par la DGSSI', 'n\'ouvrira pas avant les formalités prévues par la loi 43-20'):
+        if phrase not in t: echecs.append(f'{SIGN}: mention obligatoire absente : « {phrase} »')
+    reste = t.replace('Legantis n\'est pas un prestataire agréé par la DGSSI', '').replace('En déduire une valeur juridique', '')
+    entete = ' '.join(re.findall(r'<title>.*?</title>|<meta[^>]+content="[^"]*"|<script type="application/ld\+json">.*?</script>', h, re.S))
+    for ou, texte in (('texte', reste), ('en-tête', entete)):
+        for motif, raison in ((r'\bconformes?\b|\bagréée?s?\b|certifiée?s?\b|homologuée?s?|\breconnue?s? par', 'agrément ou conformité affirmé'),
+                              (r'(?<!non )(?<!non-)\bqualifiée?s?\b', '« qualifié » sans « non »'),
+                              (r'valeur (juridique|légale)|juridiquement|légalement|opposable|force probante', 'valeur juridique affirmée'),
+                              (r'\bMAD\b|dirhams?|\bDH\b|essai gratuit|abonnez|inscrivez', 'offre commerciale')):
+            if re.search(motif, texte, re.I): echecs.append(f'{SIGN}: {raison} ({ou})')
+    if re.search(r'"@type"\s*:\s*"(SoftwareApplication|Offer|Service|Product|FAQPage)"', entete): echecs.append(f'{SIGN}: JSON-LD qui présente une offre ou un service ouvert')
+    if re.search(r'<(form|textarea|select|iframe|script|button)\b', corps) or re.search(r'<input (?!type="radio" name="essai")', corps): echecs.append(f'{SIGN}: la page ne doit recevoir ni fichier ni saisie')
+    for href in re.findall(r'href="(https?://[^"]+)"', corps):
+        if urlparse(href).netloc != 'www.dgssi.gov.ma': echecs.append(f'{SIGN}: lien inattendu {href}')
+    rapports = re.findall(r'<article class="rapport" id="rapport-(\d)" data-document="([a-z-]+)" data-indication="([A-Z]+)".*?</article>', corps, re.S)
+    blocs = re.findall(r'<article class="rapport".*?</article>', corps, re.S)
+    if len(rapports) != 5 or len(blocs) != 5 or len(re.findall(r'<input type="radio" name="essai"', corps)) != 5: echecs.append(f'{SIGN}: cinq documents et cinq rapports attendus')
+    for (no, doc, indication), bloc in zip(rapports, blocs):
+        etats = re.findall(r'<li class="rapport-ligne rapport-ligne--([a-z]+)">', bloc)
+        ecrits = re.findall(r'<span class="rapport-etat">([^<]+)</span>', bloc)
+        noms = {'verifie': 'Vérifié', 'attention': 'À lire', 'echec': 'Échec', 'indetermine': 'Indéterminé', 'absent': 'Absent'}
+        if len(etats) != 8 or [noms.get(x) for x in etats] != ecrits: echecs.append(f'{SIGN}: rapport {doc} : huit lignes attendues, chacune avec son état écrit')
+        tampon = re.search(r'<p class="cachet cachet--([a-z]+)"><b>([^<]+)</b><span>(\d) sur 8 vérifiés</span><span>Document de test</span></p>', bloc)
+        attendu = {'PASSED': ('reussi', 'Contrôles réussis'), 'FAILED': ('echec', 'Contrôles en échec'), 'INDETERMINATE': ('doute', 'Impossible de conclure')}.get(indication)
+        if not tampon or tampon.group(1, 2) != attendu or int(tampon.group(3)) != etats.count('verifie'): echecs.append(f'{SIGN}: rapport {doc} : le cachet ne correspond pas aux lignes')
+        if indication == 'PASSED' and set(etats) - {'verifie', 'attention'}: echecs.append(f'{SIGN}: rapport {doc} : « réussi » avec un contrôle non établi')
+        if indication != 'PASSED' and set(etats) <= {'verifie', 'attention'}: echecs.append(f'{SIGN}: rapport {doc} : refus sans contrôle en cause')
+        if '(TEST)' not in bloc: echecs.append(f'{SIGN}: rapport {doc} : signataire fictive sans la mention (TEST)')
+    sans = re.search(r'id="en-preparation".*?</section>', open(fichier(BASE + 'logiciels/'), encoding='utf-8').read(), re.S)
+    if not sans or 'id="sign"><h3><a href="../legantis-sign/">' not in sans.group(0): echecs.append(f'{BASE}logiciels/: Legantis Sign absent de « En préparation »')
+
 print(len(pages), 'pages du sitemap,', n, 'liens internes contrôlés')
 print('ÉCHECS:' if echecs else 'tout passe', *echecs, sep='\n  ')
 sys.exit(1 if echecs else 0)

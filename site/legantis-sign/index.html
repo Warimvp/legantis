@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://legantis-devis.rihla-serveur.workers.dev; form-action 'self' https://legantis-devis.rihla-serveur.workers.dev; base-uri 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legantis Sign : signature électronique, en développement</title>
+<meta name="description" content="Legantis Sign signe et vérifie des PDF. En développement, pas encore ouvert. Lisez cinq vérifications de laboratoire, faites sur des documents fictifs.">
+<meta name="robots" content="max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F1B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="canonical" href="https://legantis.net/legantis-sign/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Legantis">
+<meta property="og:locale" content="fr_MA">
+<meta property="og:url" content="https://legantis.net/legantis-sign/">
+<meta property="og:title" content="Legantis Sign : signature électronique, en développement">
+<meta property="og:description" content="Legantis Sign signe et vérifie des PDF. En développement, pas encore ouvert. Lisez cinq vérifications de laboratoire, faites sur des documents fictifs.">
+<meta property="og:image" content="https://legantis.net/assets/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Legantis Digital Service — Web, Mobile, Casablanca">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://legantis.net/legantis-sign/#page",
+      "name": "Legantis Sign : signature électronique, en développement",
+      "description": "Legantis Sign signe et vérifie des PDF. En développement, pas encore ouvert. Lisez cinq vérifications de laboratoire, faites sur des documents fictifs.",
+      "url": "https://legantis.net/legantis-sign/",
+      "isPartOf": {
+        "@id": "https://legantis.net/#site"
+      },
+      "publisher": {
+        "@id": "https://legantis.net/#organisation"
+      },
+      "about": {
+        "@id": "https://legantis.net/legantis-sign/#logiciel"
+      },
+      "inLanguage": "fr"
+    },
+    {
+      "@type": "Brand",
+      "@id": "https://legantis.net/legantis-sign/#logiciel",
+      "name": "Legantis Sign",
+      "description": "Logiciel de signature et de vérification de PDF, en développement et pas encore ouvert. Seuls des résultats de laboratoire sont publiés."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Accueil",
+          "item": "https://legantis.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Nos logiciels",
+          "item": "https://legantis.net/logiciels/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Legantis Sign",
+          "item": "https://legantis.net/legantis-sign/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lumiere.js" defer></script>
+<script src="../assets/conversion.js" defer></script>
+</head>
+<body>
+<svg class="filtres" aria-hidden="true" focusable="false">
+  <filter id="encre" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="5" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -8 0 0 0 5.8" result="usure"/>
+    <feComposite in="SourceGraphic" in2="usure" operator="in" result="encre"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="11" result="onde"/>
+    <feDisplacementMap in="encre" in2="onde" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <symbol id="etat-verifie" viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 7"/></symbol>
+  <symbol id="etat-echec" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="etat-attention" viewBox="0 0 24 24"><path d="M12 4v10M12 19v.2"/></symbol>
+  <symbol id="etat-indetermine" viewBox="0 0 24 24"><path d="M8.5 8.5a3.6 3.6 0 1 1 5 3.4c-1 .5-1.5 1.2-1.5 2.4M12 19v.2"/></symbol>
+  <symbol id="etat-absent" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+</svg>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<div class="progression" aria-hidden="true"></div>
+
+<header class="barre">
+  <div class="enveloppe">
+    <a class="marque" href="../" aria-label="Legantis Digital Service, accueil">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#3D36B2"/><path d="M21 13h11v29h17v9H21z" fill="#F6F7F9"/><rect x="41" y="13" width="8" height="8" fill="#E3A33A"/></svg>
+      <b>Legantis</b><small>Digital Service</small>
+    </a>
+    <nav class="nav-bureau" aria-label="Navigation principale">
+      <ul class="nav">
+        <li class="nav-sous"><a href="../logiciels/">Logiciels</a>
+          <ul class="sous-nav">
+            <li><a href="../logiciels/#legantis-pro">Legantis Pro<small>7 logiciels, un seul compte</small></a></li>
+            <li><a href="../logiciels/#comptabilite">Legantis Comptabilité<small>accès pilote</small></a></li>
+            <li><a href="../logiciels/#stock">Legantis Stock<small>en préparation</small></a></li>
+          </ul>
+        </li>
+        <li class="nav-sous"><a href="../#metiers">Métiers</a>
+          <ul class="sous-nav sous-nav--metiers">
+            <li><a href="../logiciels/auto/">Garage et atelier<small>Legantis Auto</small></a></li>
+            <li><a href="../logiciels/rh/">Ressources humaines<small>Legantis RH</small></a></li>
+            <li><a href="../logiciels/btp/">Chantiers du bâtiment<small>Legantis BTP</small></a></li>
+            <li><a href="../logiciels/intervention/">Interventions et maintenance<small>Legantis Intervention</small></a></li>
+            <li><a href="../logiciels/immobilier/">Gestion locative<small>Legantis Immobilier</small></a></li>
+            <li><a href="../logiciels/syndic/">Copropriété<small>Legantis Syndic</small></a></li>
+            <li><a href="../logiciels/e-doc/">Documents de l'entreprise<small>Legantis E-Doc</small></a></li>
+          </ul>
+        </li>
+        <li><a href="https://pro.legantis.net/tarifs">Tarifs</a></li>
+        <li class="nav-sous"><a href="https://demo-pro.legantis.net/demo">Démonstrations</a>
+          <ul class="sous-nav">
+            <li><a href="https://demo-pro.legantis.net/demo">Legantis Pro<small>sans inscription</small></a></li>
+            <li><a href="https://demo-compta.legantis.net/demo">Legantis Comptabilité<small>sans inscription</small></a></li>
+            <li><a href="../realisations/">Projets sur mesure<small>démonstrations interactives</small></a></li>
+          </ul>
+        </li>
+        <li class="nav-sous"><a href="../realisations/">Services</a>
+          <ul class="sous-nav">
+            <li><a href="../creation-site-web-casablanca/">Création de site web</a></li>
+            <li><a href="../offre-lancement/">Offre Visibilité</a></li>
+            <li><a href="../application-web-maroc/">Application web</a></li>
+            <li><a href="../application-mobile-casablanca/">Application mobile</a></li>
+            <li><a href="../logiciel-sur-mesure-maroc/">Logiciel sur mesure</a></li>
+            <li><a href="../e-commerce-marketplace-maroc/">E-commerce et marketplace</a></li>
+            <li><a href="../automatisation-integrations-maroc/">Automatisation et intégrations</a></li>
+            <li><a href="../commandes/">Logiciel de commandes</a></li>
+            <li><a href="../conseil-reprise-application-maroc/">Conseil et reprise</a></li>
+            <li><a href="../realisations/">Réalisations</a></li>
+          </ul>
+        </li>
+        <li class="nav-sous"><a href="https://pro.legantis.net/aide">Ressources</a>
+          <ul class="sous-nav">
+            <li><a href="../logiciels/rh/gestion-des-conges-maroc/">Guide : congés au Maroc</a></li>
+            <li><a href="../logiciels/immobilier/quittance-de-loyer-maroc/">Guide : quittance de loyer</a></li>
+            <li><a href="../logiciels/syndic/repartition-charges-copropriete/">Guide : charges de copropriété</a></li>
+            <li><a href="../logiciel-sur-mesure-ou-standard/">Logiciel standard ou sur mesure ?</a></li>
+            <li><a href="../prix-site-web-maroc/">Prix d'un site web au Maroc</a></li>
+            <li><a href="https://pro.legantis.net/aide">Centre d'aide Legantis Pro</a></li>
+            <li><a href="https://pro.legantis.net/aide/academy">Legantis Academy</a></li>
+          </ul>
+        </li>
+        <li><a class="nav-connexion" href="https://pro.legantis.net/">Connexion</a></li>
+        <li><a class="langue" href="../en/" hreflang="en" lang="en">EN</a></li>
+      </ul>
+    </nav>
+    <a class="bouton bouton--petit barre-cta" href="../estimer-mon-projet/">Demander un devis gratuit</a>
+    <a class="menu-ouvrir" href="#menu" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
+  </div>
+</header>
+<nav id="menu" class="menu-plein" aria-label="Menu">
+  <a class="menu-fermer" href="#!" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+  <ul>
+    <li style="--i:0"><a href="../logiciels/">Logiciels</a></li>
+    <li style="--i:1"><a href="../#metiers">Métiers</a>
+      <ul class="menu-sous">
+        <li><a href="../logiciels/auto/">Garage et atelier</a></li>
+        <li><a href="../logiciels/rh/">Ressources humaines</a></li>
+        <li><a href="../logiciels/btp/">Chantiers du bâtiment</a></li>
+        <li><a href="../logiciels/intervention/">Interventions et maintenance</a></li>
+        <li><a href="../logiciels/immobilier/">Gestion locative</a></li>
+        <li><a href="../logiciels/syndic/">Copropriété</a></li>
+        <li><a href="../logiciels/e-doc/">Documents de l'entreprise</a></li>
+      </ul>
+    </li>
+    <li style="--i:2"><a href="https://pro.legantis.net/tarifs">Tarifs</a></li>
+    <li style="--i:3"><a href="https://demo-pro.legantis.net/demo">Démonstrations</a></li>
+    <li style="--i:4"><a href="../realisations/">Services</a>
+      <ul class="menu-sous">
+        <li><a href="../creation-site-web-casablanca/">Création de site web</a></li>
+        <li><a href="../offre-lancement/">Offre Visibilité</a></li>
+        <li><a href="../application-web-maroc/">Application web</a></li>
+        <li><a href="../application-mobile-casablanca/">Application mobile</a></li>
+        <li><a href="../logiciel-sur-mesure-maroc/">Logiciel sur mesure</a></li>
+        <li><a href="../e-commerce-marketplace-maroc/">E-commerce et marketplace</a></li>
+        <li><a href="../automatisation-integrations-maroc/">Automatisation et intégrations</a></li>
+        <li><a href="../commandes/">Logiciel de commandes</a></li>
+        <li><a href="../conseil-reprise-application-maroc/">Conseil et reprise</a></li>
+        <li><a href="../realisations/">Réalisations</a></li>
+      </ul>
+    </li>
+    <li style="--i:5"><a href="https://pro.legantis.net/aide">Ressources</a>
+      <ul class="menu-sous">
+        <li><a href="../logiciels/rh/gestion-des-conges-maroc/">Guide : congés au Maroc</a></li>
+        <li><a href="../logiciels/immobilier/quittance-de-loyer-maroc/">Guide : quittance de loyer</a></li>
+        <li><a href="../logiciels/syndic/repartition-charges-copropriete/">Guide : charges de copropriété</a></li>
+        <li><a href="../logiciel-sur-mesure-ou-standard/">Logiciel standard ou sur mesure ?</a></li>
+        <li><a href="../prix-site-web-maroc/">Prix d'un site web au Maroc</a></li>
+        <li><a href="https://pro.legantis.net/aide">Centre d'aide Legantis Pro</a></li>
+        <li><a href="https://pro.legantis.net/aide/academy">Legantis Academy</a></li>
+      </ul>
+    </li>
+    <li style="--i:6"><a href="https://pro.legantis.net/">Connexion</a></li>
+  </ul>
+  <a class="bouton bouton--plein menu-devis" href="../estimer-mon-projet/">Demander un devis gratuit <span class="fleche" aria-hidden="true">→</span></a>
+  <a class="bouton bouton--trait menu-essai" href="https://pro.legantis.net/essai">Essayer un logiciel 30 jours</a>
+  <div class="menu-pied">
+    <a href="mailto:contact@legantis.net">contact@legantis.net</a>
+    <a href="../en/" hreflang="en" lang="en">English</a>
+  </div>
+</nav>
+
+<main id="contenu" class="service">
+  <section class="service-tete" aria-labelledby="titre">
+    <div class="enveloppe">
+      <nav class="fil" aria-label="Fil d'Ariane">
+        <ol role="list"><li><a href="../">Accueil</a></li><li><a href="../logiciels/">Nos logiciels</a></li><li aria-current="page">Legantis Sign</li></ol>
+      </nav>
+      <h1 id="titre">Savoir si un PDF signé a&nbsp;été&nbsp;modifié.</h1>
+      <p class="nature nature--demo">En développement, pas encore ouvert</p>
+      <p class="chapeau">Legantis Sign sera notre logiciel pour signer des documents PDF et vérifier leurs signatures. Pour l'instant, il fonctionne dans notre laboratoire, sur des documents fictifs. Voici ce qu'il répond.</p>
+      <div class="actions">
+        <a class="bouton bouton--trait" href="#demonstration">Lire les cinq vérifications</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--2" id="demonstration" aria-labelledby="demonstration-titre">
+    <div class="enveloppe">
+      <div class="entete reveler">
+        <h2 id="demonstration-titre">Cinq documents, cinq réponses.</h2>
+        <p class="intro">Choisissez un document et lisez son rapport. Ce sont des résultats enregistrés le 25&nbsp;décembre 2026&nbsp;: rien n'est analysé sur cette page.</p>
+      </div>
+      <div class="essai">
+        <fieldset class="essai-choix">
+          <legend>Document de test</legend>
+          <input type="radio" name="essai" id="essai-1" value="signe-horodate" checked><label for="essai-1"><b>Signé et daté</b><span>Le cas normal</span></label>
+          <input type="radio" name="essai" id="essai-2" value="altere"><label for="essai-2"><b>Modifié après la signature</b><span>Le même fichier, retouché</span></label>
+          <input type="radio" name="essai" id="essai-3" value="revoque-horodate"><label for="essai-3"><b>Certificat annulé, date prouvée</b><span>Annulé après la signature</span></label>
+          <input type="radio" name="essai" id="essai-4" value="revoque-sans-date"><label for="essai-4"><b>Certificat annulé, sans date</b><span>Le même certificat, sans horodatage</span></label>
+          <input type="radio" name="essai" id="essai-5" value="autorite-inconnue"><label for="essai-5"><b>Autorité inconnue</b><span>Le même nom, une autre origine</span></label>
+        </fieldset>
+        <div class="essai-rapports">
+        <article class="rapport" id="rapport-1" data-document="signe-horodate" data-indication="PASSED" aria-labelledby="rapport-1-titre">
+          <header class="rapport-tete">
+            <div><h3 id="rapport-1-titre">Signé et daté</h3><p class="rapport-signataire">Signature de Yasmine TESTFAMILLE (TEST)</p><p class="rapport-clair">Le document est intact, son certificat vient de l'autorité de test et la date est prouvée.</p></div>
+            <p class="cachet cachet--reussi"><b>Contrôles réussis</b><span>8 sur 8 vérifiés</span><span>Document de test</span></p>
+          </header>
+          <ul class="rapport-lignes" role="list">
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Intégrité du document</h4><span class="rapport-etat">Vérifié</span><p>Le contenu signé n'a pas été modifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Chaîne et ancre de confiance</h4><span class="rapport-etat">Vérifié</span><p>Chaîne complète jusqu'à l'ancre de TEST choisie.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Validité dans le temps</h4><span class="rapport-etat">Vérifié</span><p>Le certificat est dans sa période de validité à la date d'évaluation.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Statut de révocation</h4><span class="rapport-etat">Vérifié</span><p>Le certificat n'est pas révoqué, selon l'autorité du laboratoire.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Politique du certificat</h4><span class="rapport-etat">Vérifié</span><p>Politique de laboratoire LAB-SIGN v1&nbsp;: TEST, non qualifiée.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Horodatage</h4><span class="rapport-etat">Vérifié</span><p>Date horodatée par le service de TEST du laboratoire, non qualifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Contre-vérification OpenSSL</h4><span class="rapport-etat">Vérifié</span><p>OpenSSL confirme la signature, sans passer par le moteur principal.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Contre-vérification DSS</h4><span class="rapport-etat">Vérifié</span><p>DSS confirme la signature, sans passer par le moteur principal.</p></li>
+          </ul>
+        </article>
+        <article class="rapport" id="rapport-2" data-document="altere" data-indication="FAILED" aria-labelledby="rapport-2-titre">
+          <header class="rapport-tete">
+            <div><h3 id="rapport-2-titre">Modifié après la signature</h3><p class="rapport-signataire">Signature au nom de Yasmine TESTFAMILLE (TEST), non confirmée</p><p class="rapport-clair">Le contenu ne correspond plus à ce qui a été signé. Ne vous fiez pas à ce fichier&nbsp;: demandez l'original au signataire.</p></div>
+            <p class="cachet cachet--echec"><b>Contrôles en échec</b><span>4 sur 8 vérifiés</span><span>Document de test</span></p>
+          </header>
+          <ul class="rapport-lignes" role="list">
+            <li class="rapport-ligne rapport-ligne--echec"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-echec"/></svg><h4>Intégrité du document</h4><span class="rapport-etat">Échec</span><p>Le contenu signé a été modifié après la signature.</p></li>
+            <li class="rapport-ligne rapport-ligne--indetermine"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-indetermine"/></svg><h4>Chaîne et ancre de confiance</h4><span class="rapport-etat">Indéterminé</span><p>La chaîne n'a pas pu être validée.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Validité dans le temps</h4><span class="rapport-etat">Vérifié</span><p>Le certificat est dans sa période de validité à la date d'évaluation.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Statut de révocation</h4><span class="rapport-etat">Vérifié</span><p>Le certificat n'est pas révoqué, selon l'autorité du laboratoire.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Politique du certificat</h4><span class="rapport-etat">Vérifié</span><p>Politique de laboratoire LAB-SIGN v1&nbsp;: TEST, non qualifiée.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Horodatage</h4><span class="rapport-etat">Vérifié</span><p>Date horodatée par le service de TEST du laboratoire, non qualifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--echec"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-echec"/></svg><h4>Contre-vérification OpenSSL</h4><span class="rapport-etat">Échec</span><p>OpenSSL constate aussi que le contenu a été modifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--echec"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-echec"/></svg><h4>Contre-vérification DSS</h4><span class="rapport-etat">Échec</span><p>DSS refuse aussi cette signature.</p></li>
+          </ul>
+        </article>
+        <article class="rapport" id="rapport-3" data-document="revoque-horodate" data-indication="PASSED" aria-labelledby="rapport-3-titre">
+          <header class="rapport-tete">
+            <div><h3 id="rapport-3-titre">Certificat annulé, date prouvée</h3><p class="rapport-signataire">Signature de Yasmine TESTFAMILLE (TEST)</p><p class="rapport-clair">Le certificat a été annulé juste après. L'horodatage montre que la signature existait déjà&nbsp;: elle reste vérifiable.</p></div>
+            <p class="cachet cachet--reussi"><b>Contrôles réussis</b><span>6 sur 8 vérifiés</span><span>Document de test</span></p>
+          </header>
+          <ul class="rapport-lignes" role="list">
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Intégrité du document</h4><span class="rapport-etat">Vérifié</span><p>Le contenu signé n'a pas été modifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--attention"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-attention"/></svg><h4>Chaîne et ancre de confiance</h4><span class="rapport-etat">À lire</span><p>Chaîne validée à la date prouvée par l'horodatage, pas à la date du jour&nbsp;: le certificat a été révoqué depuis.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Validité dans le temps</h4><span class="rapport-etat">Vérifié</span><p>Le certificat est dans sa période de validité à la date d'évaluation.</p></li>
+            <li class="rapport-ligne rapport-ligne--attention"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-attention"/></svg><h4>Statut de révocation</h4><span class="rapport-etat">À lire</span><p>Le certificat du signataire est révoqué.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Politique du certificat</h4><span class="rapport-etat">Vérifié</span><p>Politique de laboratoire LAB-SIGN v1&nbsp;: TEST, non qualifiée.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Horodatage</h4><span class="rapport-etat">Vérifié</span><p>Date horodatée par le service de TEST du laboratoire, non qualifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Contre-vérification OpenSSL</h4><span class="rapport-etat">Vérifié</span><p>OpenSSL confirme la signature, sans passer par le moteur principal.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Contre-vérification DSS</h4><span class="rapport-etat">Vérifié</span><p>DSS confirme la signature, sans passer par le moteur principal.</p></li>
+          </ul>
+        </article>
+        <article class="rapport" id="rapport-4" data-document="revoque-sans-date" data-indication="INDETERMINATE" aria-labelledby="rapport-4-titre">
+          <header class="rapport-tete">
+            <div><h3 id="rapport-4-titre">Certificat annulé, sans date</h3><p class="rapport-signataire">Signature au nom de Yasmine TESTFAMILLE (TEST), non confirmée</p><p class="rapport-clair">Rien ne prouve que la signature est antérieure à l'annulation. Le logiciel le dit, au lieu de deviner.</p></div>
+            <p class="cachet cachet--doute"><b>Impossible de conclure</b><span>4 sur 8 vérifiés</span><span>Document de test</span></p>
+          </header>
+          <ul class="rapport-lignes" role="list">
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Intégrité du document</h4><span class="rapport-etat">Vérifié</span><p>Le contenu signé n'a pas été modifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--indetermine"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-indetermine"/></svg><h4>Chaîne et ancre de confiance</h4><span class="rapport-etat">Indéterminé</span><p>Le chemin existe, mais le certificat du signataire est révoqué.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Validité dans le temps</h4><span class="rapport-etat">Vérifié</span><p>Le certificat est dans sa période de validité à la date d'évaluation.</p></li>
+            <li class="rapport-ligne rapport-ligne--attention"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-attention"/></svg><h4>Statut de révocation</h4><span class="rapport-etat">À lire</span><p>Le certificat du signataire est révoqué.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Politique du certificat</h4><span class="rapport-etat">Vérifié</span><p>Politique de laboratoire LAB-SIGN v1&nbsp;: TEST, non qualifiée.</p></li>
+            <li class="rapport-ligne rapport-ligne--absent"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-absent"/></svg><h4>Horodatage</h4><span class="rapport-etat">Absent</span><p>La signature n'est pas horodatée&nbsp;: à elle seule, elle ne prouve pas sa date.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Contre-vérification OpenSSL</h4><span class="rapport-etat">Vérifié</span><p>OpenSSL confirme la signature, sans passer par le moteur principal.</p></li>
+            <li class="rapport-ligne rapport-ligne--indetermine"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-indetermine"/></svg><h4>Contre-vérification DSS</h4><span class="rapport-etat">Indéterminé</span><p>DSS ne peut pas conclure non plus.</p></li>
+          </ul>
+        </article>
+        <article class="rapport" id="rapport-5" data-document="autorite-inconnue" data-indication="INDETERMINATE" aria-labelledby="rapport-5-titre">
+          <header class="rapport-tete">
+            <div><h3 id="rapport-5-titre">Autorité inconnue</h3><p class="rapport-signataire">Signature au nom de Yasmine TESTFAMILLE (TEST), non confirmée</p><p class="rapport-clair">Le certificat porte le même nom, mais aucune autorité connue ne l'a délivré. Un nom écrit dans un certificat ne prouve rien à lui seul.</p></div>
+            <p class="cachet cachet--doute"><b>Impossible de conclure</b><span>3 sur 8 vérifiés</span><span>Document de test</span></p>
+          </header>
+          <ul class="rapport-lignes" role="list">
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Intégrité du document</h4><span class="rapport-etat">Vérifié</span><p>Le contenu signé n'a pas été modifié.</p></li>
+            <li class="rapport-ligne rapport-ligne--indetermine"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-indetermine"/></svg><h4>Chaîne et ancre de confiance</h4><span class="rapport-etat">Indéterminé</span><p>Aucun chemin ne relie ce certificat à l'ancre choisie. Son nom ne prouve rien.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Validité dans le temps</h4><span class="rapport-etat">Vérifié</span><p>Le certificat est dans sa période de validité à la date d'évaluation.</p></li>
+            <li class="rapport-ligne rapport-ligne--indetermine"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-indetermine"/></svg><h4>Statut de révocation</h4><span class="rapport-etat">Indéterminé</span><p>Statut indisponible&nbsp;: on ne sait pas si le certificat est révoqué.</p></li>
+            <li class="rapport-ligne rapport-ligne--verifie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-verifie"/></svg><h4>Politique du certificat</h4><span class="rapport-etat">Vérifié</span><p>Politique de laboratoire LAB-SIGN v1&nbsp;: TEST, non qualifiée.</p></li>
+            <li class="rapport-ligne rapport-ligne--absent"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-absent"/></svg><h4>Horodatage</h4><span class="rapport-etat">Absent</span><p>La signature n'est pas horodatée&nbsp;: à elle seule, elle ne prouve pas sa date.</p></li>
+            <li class="rapport-ligne rapport-ligne--indetermine"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-indetermine"/></svg><h4>Contre-vérification OpenSSL</h4><span class="rapport-etat">Indéterminé</span><p>OpenSSL n'a pas confirmé la signature.</p></li>
+            <li class="rapport-ligne rapport-ligne--indetermine"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#etat-indetermine"/></svg><h4>Contre-vérification DSS</h4><span class="rapport-etat">Indéterminé</span><p>DSS ne peut pas conclure non plus.</p></li>
+          </ul>
+        </article>
+        </div>
+      </div>
+      <p class="guide-source">Les huit lignes de chaque rapport sont reprises mot pour mot du logiciel. La signataire, les documents, l'autorité et le service d'horodatage sont fictifs et créés pour ce test.</p>
+    </div>
+  </section>
+
+  <section class="section" id="fonctionnement" aria-labelledby="fonctionnement-titre">
+    <div class="enveloppe">
+      <div class="entete reveler">
+        <h2 id="fonctionnement-titre">Ce que le laboratoire fait déjà.</h2>
+      </div>
+      <ol class="parcours-client" role="list">
+        <li><h3>Contrôler l'identité à deux</h3><p>Une personne vérifie le dossier, une autre l'approuve. Le certificat n'est délivré qu'ensuite.</p></li>
+        <li><h3>Signer avec l'accord du signataire</h3><p>Sa clé reste sur son poste, protégée par un code personnel. Sans son accord sur le document présenté, rien n'est signé.</p></li>
+        <li><h3>Vérifier trois fois</h3><p>Trois logiciels, pyHanko, OpenSSL et DSS, examinent la signature. Si l'un d'eux manque ou ne confirme pas, le résultat n'est pas positif.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--2" id="limites" aria-labelledby="limites-titre">
+    <div class="enveloppe">
+      <div class="entete reveler">
+        <h2 id="limites-titre">Ce que vous ne pouvez pas encore faire.</h2>
+      </div>
+      <div class="guide-texte reveler">
+        <ul>
+          <li>Signer ou faire vérifier un vrai document&nbsp;: il n'y a ni inscription, ni essai, ni abonnement pour Legantis Sign.</li>
+          <li>Vous appuyer sur ces résultats&nbsp;: ils viennent d'un laboratoire et n'ont aucune valeur en dehors de lui.</li>
+          <li>En déduire une valeur juridique&nbsp;: un contrôle technique ne dit pas si une signature engage quelqu'un devant un tribunal.</li>
+        </ul>
+        <p>Legantis n'est pas un prestataire agréé par la DGSSI, l'autorité nationale des services de confiance. Legantis Sign n'ouvrira pas avant les formalités prévues par la loi&nbsp;43-20.</p>
+        <p>Vous devez signer un document aujourd'hui&nbsp;? Consultez <a href="https://www.dgssi.gov.ma/fr/prestations-et-produits-reglementes/">les prestataires de confiance publiés par la DGSSI</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="appel grain" id="contact" aria-labelledby="contact-titre">
+    <div class="forme forme--a" aria-hidden="true"></div>
+    <div class="forme forme--b" aria-hidden="true"></div>
+    <div class="enveloppe">
+      <h2 id="contact-titre" class="reveler"><span>Une question</span> <span class="contour">sur Sign&nbsp;?</span></h2>
+      <p class="intro reveler">Dites-nous quels documents vous faites signer et ce qui vous gêne aujourd'hui. Nous répondons sous 48&nbsp;heures ouvrées. Ne joignez aucun document à signer.</p>
+      <dl class="contact reveler">
+        <div class="contact-tel"><dt class="visuellement-cache">Email et téléphone</dt><dd><a href="mailto:contact@legantis.net?subject=Legantis%20Sign">contact@legantis.net</a><span class="sep" aria-hidden="true">·</span><a href="tel:+212672759097">+212 6 72 75 90 97</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="enveloppe">
+    <div class="pied-colonnes">
+      <div class="pied-marque">
+        <a class="marque" href="../" aria-label="Legantis Digital Service, accueil">
+          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#3D36B2"/><path d="M21 13h11v29h17v9H21z" fill="#F6F7F9"/><rect x="41" y="13" width="8" height="8" fill="#E3A33A"/></svg>
+          <b>Legantis</b><small>Digital Service</small>
+        </a>
+        <p>Des logiciels de gestion prêts à l'emploi et des applications sur mesure, conçus et développés à Casablanca.</p>
+      </div>
+      <div class="pied-logiciels">
+        <h3>Logiciels</h3>
+        <ul>
+          <li><a href="../logiciels/auto/">Legantis Auto</a></li>
+          <li><a href="../logiciels/rh/">Legantis RH</a></li>
+          <li><a href="../logiciels/btp/">Legantis BTP</a></li>
+          <li><a href="../logiciels/intervention/">Legantis Intervention</a></li>
+          <li><a href="../logiciels/immobilier/">Legantis Immobilier</a></li>
+          <li><a href="../logiciels/syndic/">Legantis Syndic</a></li>
+          <li><a href="../logiciels/e-doc/">Legantis E-Doc</a></li>
+          <li><a href="https://pro.legantis.net/tarifs">Tarifs et abonnements</a></li>
+          <li><a href="https://demo-pro.legantis.net/demo">Démonstration sans inscription</a></li>
+          <li><a href="https://pro.legantis.net/essai">Essai gratuit 30 jours</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Prestations</h3>
+        <ul>
+          <li><a href="../application-web-maroc/">Applications web</a></li>
+          <li><a href="../creation-site-web-casablanca/">Création de site web</a></li>
+          <li><a href="../offre-lancement/">Offre Visibilité</a></li>
+          <li><a href="../application-mobile-casablanca/">Applications mobiles</a></li>
+          <li><a href="../logiciel-sur-mesure-maroc/">Logiciels métier</a></li>
+          <li><a href="../e-commerce-marketplace-maroc/">E-commerce et marketplaces</a></li>
+          <li><a href="../automatisation-integrations-maroc/">Automatisation et intégrations</a></li>
+          <li><a href="../conseil-reprise-application-maroc/">Conseil et reprise d'existant</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Société</h3>
+        <ul>
+          <li><a href="../realisations/">Réalisations</a></li>
+          <li><a href="../etude-de-cas-atlasya/">Étude de cas Atlasya</a></li>
+          <li><a href="../etude-de-cas-rihla/">Étude de cas Rihla</a></li><li><a href="../etude-de-cas-ostad/">Étude de cas Ostad</a></li>
+          <li><a href="../expertise-technique/">Expertise technique</a></li>
+          <li><a href="../partenaires-sous-traitance/">Partenariat et sous-traitance</a></li>
+          <li><a href="../#a-paraitre">À paraître</a></li>
+          <li><a href="../#societe">La société</a></li>
+          <li><a href="../mentions-legales/">Mentions légales et confidentialité</a></li>
+          <li><a href="../en/" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <address>
+          <a class="pied-devis" href="../estimer-mon-projet/">Demander un devis gratuit <span aria-hidden="true">→</span></a>
+          <a href="../audit-gratuit/">Demander un mini-audit gratuit</a>
+          <a href="mailto:contact@legantis.net">contact@legantis.net</a>
+          <a href="tel:+212672759097">+212 6 72 75 90 97</a>
+          <span>Du lundi au samedi<br>9&nbsp;h – 18&nbsp;h</span>
+          <span>Oasis Offices Latitudes<br>Route de l'Oasis, Bureau 304<br>Maarif, Casablanca, Maroc<br>Société domiciliée chez MyLegal Offices</span>
+          <span class="pied-reseaux"><a class="reseau" href="https://www.linkedin.com/company/legantis-digital-service-sas/"><svg class="logo-reseau" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a class="reseau" href="https://www.instagram.com/legantis.ma/"><svg class="logo-reseau" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>Instagram</a></span>
+        </address>
+      </div>
+    </div>
+    <div class="pied-bas">
+      <span>© 2026 LEGANTIS DIGITAL SERVICE SAS</span>
+      <span>Conçu et développé à Casablanca <span class="coeur" aria-hidden="true">◆</span> RC Casablanca 745587</span>
+      <nav aria-label="Liens de pied de page">
+        <a href="../mentions-legales/">Mentions légales</a>
+        <a class="reseau" href="https://www.linkedin.com/company/legantis-digital-service-sas/"><svg class="logo-reseau" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a>
+        <a class="reseau" href="https://www.instagram.com/legantis.ma/"><svg class="logo-reseau" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>Instagram</a>
+        <a href="../en/" hreflang="en" lang="en">English</a>
+        <button type="button" class="curseur-standard" aria-pressed="false" hidden>Curseur standard</button>
+      </nav>
+    </div>
+  </div>
+</footer>
+<!-- commercial:contact-rapide type=autre --><div class="contact-rapide" role="region" aria-label="Demander un devis"><a class="bouton bouton--plein contact-rapide-devis" href="../estimer-mon-projet/?type=autre">Demander un devis gratuit <span class="fleche" aria-hidden="true">→</span></a><a class="contact-rapide-wa" href="https://wa.me/212672759097?text=Bonjour%20Legantis%2C%20j%27ai%20un%20besoin%20%C3%A0%20vous%20pr%C3%A9senter." aria-label="Écrire à Legantis sur WhatsApp"><svg class="logo-reseau" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-.9 1.100-.2.200-.3.200-.6.100-.3-.200-1.300-.5-2.400-1.500-.9-.8-1.500-1.800-1.700-2.100-.2-.3 0-.5.100-.6l.5-.5c.1-.2.200-.3.300-.5.100-.200 0-.4 0-.5-.1-.1-.7-1.700-1-2.300-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1 1-1 2.500s1.100 2.900 1.200 3.100c.2.200 2.100 3.200 5.100 4.500.7.300 1.300.5 1.700.6.700.2 1.400.2 1.900.100.600-.1 1.800-.7 2-1.400.200-.7.200-1.300.200-1.400-.1-.1-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.600 15L2 22l5.100-1.300A10 10 0 1 0 12 2zm0 18.200c-1.500 0-3-.4-4.300-1.200l-.3-.2-3 .8.800-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200z"/></svg><span>WhatsApp</span></a></div><!-- /commercial -->
+</body>
+</html>
