@@ -15,6 +15,10 @@ def essai(nom, fichier, ancien, nouveau, attendu, tous=False):
     return ok
 F='site/logiciels/auto/index.html'
 T=[
+ ('page anglaise avec un montant','site/en/business-software-morocco/index.html','<p class="chapeau">','<p class="chapeau">From 99 MAD. ','montant écrit dans la page'),
+ ('page arabe, démonstration dans une autre langue','site/ar/business-software-morocco/index.html','langue?l=ar&amp;retour=/demo%3Flogiciel%3Drh"','langue?l=fr&amp;retour=/demo%3Flogiciel%3Drh"','pas de démonstration de rh dans la langue'),
+ ('page anglaise sans « No payroll »','site/en/business-software-morocco/index.html','No payroll','Payroll','ne fait pas la paie'),
+ ('page arabe sans lien vers une fiche','site/ar/business-software-morocco/index.html','href="../../logiciels/syndic/"','href="../../logiciels/"','pas de lien vers la fiche syndic'),
  ('carte sans TTC mensuel',F,'<p class="pro-abo-ttc">soit 298,80&nbsp;MAD&nbsp;TTC/mois</p>','','carte Business sans son TTC mensuel'),
  ('TTC mensuel recalculé autrement',F,'soit 118,80&nbsp;MAD&nbsp;TTC/mois','soit 118,8&nbsp;MAD&nbsp;TTC/mois','carte Essentiel sans son TTC mensuel'),
  ('carte sans TTC annuel',F,' (5&nbsp;988&nbsp;MAD&nbsp;TTC)','','carte Intégral sans son TTC annuel'),

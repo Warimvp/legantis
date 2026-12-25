@@ -865,6 +865,17 @@ for f in FICHES_PRO:
         if not re.search(r'<li class="epreuve"><h3>Application terrain</h3>', h): echecs.append(f'{u}: application terrain hors ligne absente de la fiche Intervention')
         if re.search(r"pas d'application hors ligne|ni de mode hors ligne", t, re.I): echecs.append(f'{u}: dit encore qu\'il n\'y a pas de mode hors ligne (faux depuis le 17/12/2026)')
 # ── Guides métier des fiches Legantis Pro (13/12/2026, clusters SEO) ──────────────────────────────────────────────────────────────────────
+# Pages des logiciels en anglais et en arabe (25/12/2026) : les sept démonstrations ouvertes dans la langue de la page, un lien vers chaque fiche
+# française, la phrase « sans paie », et aucun montant (les prix restent dans le portail).
+for lg, sans_paie in (('en', 'No payroll'), ('ar', 'دون حساب الأجور')):
+    u = BASE + lg + '/business-software-morocco/'
+    if u not in pages: echecs.append(f'{u}: page des logiciels absente du sitemap'); continue
+    h = open(fichier(u), encoding='utf-8').read(); t = visible(h)
+    for f in FICHES_PRO:
+        if f'href="https://demo-pro.legantis.net/langue?l={lg}&amp;retour=/demo%3Flogiciel%3D{f}"' not in h: echecs.append(f'{u}: pas de démonstration de {f} dans la langue de la page')
+        if f'href="../../logiciels/{f}/"' not in h: echecs.append(f'{u}: pas de lien vers la fiche {f}')
+    if sans_paie not in t: echecs.append(f'{u}: Legantis RH présenté sans dire qu\'il ne fait pas la paie')
+    if re.search(r'\bMAD\b|dirhams?|\bDH\b|درهم', t, re.I): echecs.append(f'{u}: montant écrit dans la page')
 # Un guide par fiche au plus, sous /logiciels/<fiche>/<guide>/, avec une ressource gratuite (.xlsx sans inscription). Une intention = une page :
 # liste GUIDES_PRO exacte (un guide en trop ou absent du sitemap échoue). Pour chaque guide : lien vers sa fiche (../) et lien retour depuis elle,
 # démonstration et essai de SON logiciel (aucune autre démo), lien de téléchargement vers un .xlsx qui existe à côté de la page, JSON-LD Article +

@@ -19,7 +19,7 @@ I='site/logiciels/immobilier/quittance-de-loyer-maroc/index.html'
 R='site/logiciels/rh/gestion-des-conges-maroc/index.html'
 T=[
  ('guide sans lien vers sa fiche',S,'href="../"','href="../../"','pas de lien vers sa fiche ../',True),
- ('fiche sans lien vers son guide','site/logiciels/syndic/index.html','href="repartition-charges-copropriete/"','href="../"','aucun lien vers son guide repartition-charges-copropriete/'),
+ ('fiche sans lien vers son guide','site/logiciels/syndic/index.html','href="repartition-charges-copropriete/"','href="../"','aucun lien vers son guide repartition-charges-copropriete/',True),
  ('démo d\'un autre logiciel',I,'demo?logiciel=immobilier','demo?logiciel=syndic','lien de démonstration vers un autre logiciel',True),
  ('guide sans lien d\'essai',R,'https://pro.legantis.net/essai?logiciel=rh','https://pro.legantis.net/','pas de lien d\'essai',True),
  ('modèle Excel introuvable',S,'href="modele-repartition-charges-copropriete.xlsx"','href="modele-charges.xlsx"','modèle modele-charges.xlsx introuvable',True),

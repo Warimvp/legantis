@@ -777,6 +777,9 @@ html[dir="rtl"] .couverture .ecran { rotate: -4deg; }
 /* projecteur : ::after (le ::before est le voile du bas) ; le liseré se pose dans le cadre, à l'intérieur du cadre pointillé */
 .epreuve :is(h3, h4) { font-weight: 650; font-size: 1.3rem; line-height: 1.15; font-stretch: 110%; letter-spacing: -0.02em; }
 .epreuve p { color: var(--gris); font-size: 0.96rem; }
+.epreuve h3 > small { display: block; margin-top: 4px; font-size: 0.72em; font-weight: 500; letter-spacing: 0; color: var(--gris); text-align: start; unicode-bidi: plaintext; }
+[dir="rtl"] .epreuve h3 > small { text-align: right; }
+.epreuve-liens { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .epreuve .support { justify-self: start; margin-top: 8px; padding: 6px 11px; border-radius: 999px; background: var(--tampon-pale); color: var(--tampon); font: 500 0.66rem/1.4 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 
 /* La société : un court texte de confiance, sans données administratives. L'identité légale est dans .pied-legal et les mentions légales. */
