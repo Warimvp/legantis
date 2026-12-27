@@ -24,8 +24,8 @@ Repères :
 
 ## Produits édités par Legantis
 
-- [Étude de cas Atlasya](https://legantis.net/etude-de-cas-atlasya/): plateforme médicale. Les patients trouvent un médecin et prennent rendez-vous en ligne ; les cabinets gèrent agenda, dossiers et encaissements avec Atlasya Pro. Sur iPhone (App Store) et sur le web.
-- [Étude de cas Rihla](https://legantis.net/etude-de-cas-rihla/): application d'apprentissage des langues, gratuite à ce jour, sans compte, hors ligne sur l'iPhone, interface en français et en arabe. Sur iPhone (App Store) et sur le web.
+- [Étude de cas Atlasya](https://legantis.net/etude-de-cas-atlasya/): plateforme médicale. Les patients trouvent un médecin et prennent rendez-vous en ligne ; les cabinets gèrent agenda, dossiers et encaissements avec Atlasya Pro. Sur iPhone (App Store), sur Android (Google Play) et sur le web.
+- [Étude de cas Rihla](https://legantis.net/etude-de-cas-rihla/): application d'apprentissage des langues, gratuite à ce jour, sans compte, hors ligne sur iPhone et Android, interface en français et en arabe. Sur iPhone (App Store), sur Android (Google Play) et sur le web.
 - [Étude de cas Ostad](https://legantis.net/etude-de-cas-ostad/): plateforme pédagogique sur le web (classes par code, cours, devoirs, exercices corrigés, notes, présence, bulletins), pas encore ouverte au grand public.
 - [Étude de cas Joutia](https://legantis.net/etude-de-cas-joutia/): marketplace de seconde main au Maroc (produit interne), annonces sans compte, messagerie, offres, paiement à la livraison ; App Store (Maroc), Google Play et web ; aucun chiffre d'utilisation publié.
 - [Réalisations et démonstrations](https://legantis.net/realisations/): les produits de Legantis et des démonstrations interactives d'entreprises fictives, présentées comme telles.
