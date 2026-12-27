@@ -26,6 +26,7 @@ Prix ou hypothèses de prix, prospects, stratégie commerciale, état réel des 
 - `config/commercial.json` : valeurs commerciales de production, appliquées à `site/` par `outils/commercial.py`. Le bloc `pro` porte la grille Legantis Pro recopiée de pro.legantis.net/tarifs (blocs `<!-- commercial:pro-… -->`), seuls montants Pro admis.
 - Navigation (barre, menu plein écran, colonne Logiciels du pied, barre d'appel) : écrite dans toutes les pages par `python3 outils/navigation.py` (`--verifier` : 0 page à réécrire). Sur une fiche ou un guide, tout lien d'essai garde `?logiciel=<fiche>` ; `controles_site.py` refuse un lien vers l'accueil du portail.
 - `mesure/` : mesure préparée, non activée. `docs/` : modes d'emploi techniques.
+- Registre des pages : `config/registre-seo.json` (une ligne par page : langue, type, indexation, traductions) et `config/redirections.json`. Toute page ajoutée, retirée ou passée hors index se déclare là ; le sitemap en est tiré, jamais retouché à la main. Mode d'emploi : `docs/registre-seo.md`.
 - `outils/` : contrôles du site.
 
 ## Contrôles
@@ -34,6 +35,10 @@ Depuis la racine du dépôt :
 
 ```bash
 python3 outils/controles_site.py
+```
+
+```bash
+python3 outils/registre_seo.py
 ```
 
 ```bash

@@ -22,6 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Un échec arrête la publication : le site en ligne reste celui d'avant. Python standard, aucune dépendance.
+      - run: python3 outils/controles_site.py
+      - run: python3 outils/registre_seo.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
