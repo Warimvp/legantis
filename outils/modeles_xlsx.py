@@ -371,12 +371,129 @@ def auto(chemin):
     wb.properties.creator = 'Legantis'; wb.properties.lastModifiedBy = 'Legantis'
     wb.save(chemin)
 
+# ── Intervention : bon d'intervention, registre et visites préventives ────────────────────────────────────────────────────────
+def intervention(chemin):
+    wb = Workbook()
+    mode_emploi(wb, 'Bon d\'intervention, registre et visites préventives', [
+        '1. Feuille « Entreprise » : vos coordonnées, le taux de TVA que vous appliquez (case vide au départ, 0 si vous n\'en facturez pas) et la date du jour à utiliser pour repérer les retards.',
+        '2. Feuille « Bon » : un bon par intervention. Avant de partir, remplissez le client, le lieu, l\'équipement et la demande.',
+        '3. Sur place : heures de début et de fin (la durée se calcule, même après minuit), constat, travaux réalisés, pièces. Pour chaque ligne, choisissez « Oui » si elle est à facturer, « Non » si elle est comprise dans un contrat ou une garantie.',
+        '4. Vous emportez un appareil ? Remplissez « Matériel emporté » et laissez un exemplaire au client : il fixe la date. Complétez la date de retour quand vous le rendez.',
+        '5. Faites signer, puis imprimez la feuille en deux exemplaires. Pour garder chaque bon, enregistrez une copie du classeur à son numéro.',
+        '6. Feuille « Registre » : une ligne par bon, pour voir ce qui reste à planifier, à faire ou à faire signer. Feuille « Préventif » : une ligne par équipement à entretenir ; la prochaine visite se calcule.',
+        'Les valeurs déjà saisies sont un exemple fictif : remplacez-les par les vôtres. Ce fichier n\'est pas une facture.',
+    ], ['Sources (consultées le 01/01/2027) : loi n° 31-08 édictant des mesures de protection du consommateur, articles 4, 70 et 73, version publiée par le ministère de la Justice (adala.justice.gov.ma).',
+        'Guide : https://legantis.net/logiciels/intervention/bon-d-intervention/'])
+    alerte = Font(name='Arial', size=10, bold=True, color='A4161A'); gras = Font(name='Arial', size=10, bold=True, color=ENCRE)
+    g = wb.create_sheet('Entreprise')
+    g.column_dimensions['A'].width = 40; g.column_dimensions['B'].width = 34; g.column_dimensions['C'].width = 62
+    g['A1'] = 'Votre entreprise'; g['A1'].font = TITRE
+    for i, (lib, val, fmt, aide) in enumerate([('Nom de l\'entreprise', 'Entreprise exemple', None, None), ('Adresse', 'Adresse de l\'entreprise', None, None), ('Téléphone', None, '@', None),
+                                               ('ICE', None, '@', 'Identifiant commun de l\'entreprise'), ('Taux de TVA appliqué', None, '0%', 'À saisir : aucun taux n\'est proposé d\'office. 0 si vous ne facturez pas de TVA.'),
+                                               ('Date du jour (pour les retards)', datetime.date(2027, 1, 15), DATE, 'À mettre à jour, ou écrivez =AUJOURDHUI()')], start=3):
+        g.cell(row=i, column=1, value=lib).font = NORMAL
+        case(g, f'B{i}', val, saisie=True, fmt=fmt)
+        if aide: g.cell(row=i, column=3, value=aide).font = NOTE
+    g['A10'] = '=IF(B7="","À FAIRE : saisissez votre taux de TVA (case B7), 0 si vous n\'en facturez pas.","")'; g['A10'].font = alerte
+    o = wb.create_sheet('Bon')
+    for col, l in zip('ABCDEFG', (16, 38, 10, 14, 15, 13, 17)): o.column_dimensions[col].width = l
+    def titre(r, t):
+        o.cell(row=r, column=1, value=t)
+        for k in range(1, 8): o.cell(row=r, column=k).fill, o.cell(row=r, column=k).font = FOND_ENTETE, ENTETE
+    def champ(r, lib, val=None, fmt=None, col='A', dest='B', fin=None):
+        o[f'{col}{r}'] = lib; o[f'{col}{r}'].font = NORMAL; o[f'{col}{r}'].alignment = Alignment(vertical='top')
+        case(o, f'{dest}{r}', val, saisie=True, fmt=fmt)
+        o[f'{dest}{r}'].alignment = Alignment(horizontal='left', vertical='top', wrap_text=True)
+        if fin:
+            for k in range(ord(dest) + 1, ord(fin) + 1): case(o, f'{chr(k)}{r}', saisie=True)
+            o.merge_cells(f'{dest}{r}:{fin}{r}')
+    def colonnes(r, noms):
+        for i, t in enumerate(noms, start=1):
+            c = o.cell(row=r, column=i, value=t); c.font = gras; c.border = CADRE; c.alignment = Alignment(wrap_text=True)
+    o['A1'] = 'BON D\'INTERVENTION'; o['A1'].font = TITRE
+    o['A2'] = '=Entreprise!B3&" · "&Entreprise!B4&IF(Entreprise!B5="",""," · "&Entreprise!B5)&IF(Entreprise!B6="",""," · ICE "&Entreprise!B6)'; o['A2'].font = NOTE
+    titre(4, 'Client et équipement')
+    champ(5, 'N° du bon', 'BI-2027-001'); champ(5, 'Prévu le', datetime.date(2027, 1, 12), DATE, 'D', 'E', 'G')
+    champ(6, 'Client', 'Client exemple'); champ(6, 'Téléphone', None, '@', 'D', 'E', 'G')
+    champ(7, 'Lieu', 'Adresse du site, étage, personne à demander', None, 'A', 'B', 'G')
+    champ(8, 'Équipement', 'Climatiseur mural, bureau 2'); champ(8, 'N° de série', None, '@', 'D', 'E', 'G')
+    champ(9, 'Type', 'Dépannage'); champ(9, 'Contrat', None, '@', 'D', 'E', 'G')
+    champ(10, 'Demande', 'Ne refroidit plus depuis deux jours', None, 'A', 'B', 'G'); o.row_dimensions[10].height = 28
+    titre(12, 'Temps passé')
+    colonnes(13, ['Date', 'Technicien', 'Début', 'Fin', 'Pause (min)', 'Durée (h)'])
+    for r in range(14, 18):
+        v = (datetime.date(2027, 1, 12), 'Technicien exemple', datetime.time(9, 0), datetime.time(11, 45), 15) if r == 14 else (None,) * 5
+        for col, val, fmt in zip('ABCDE', v, (DATE, None, 'HH:MM', 'HH:MM', '0')): case(o, f'{col}{r}', val, saisie=True, fmt=fmt)
+        case(o, f'F{r}', f'=IF(OR(C{r}="",D{r}=""),"",ROUND(MOD(D{r}-C{r},1)*24-N(E{r})/60,2))', fmt='0.00')
+    o['E18'] = 'Total (h)'; o['E18'].font = gras; case(o, 'F18', '=SUM(F14:F17)', fmt='0.00', gras=True)
+    titre(20, 'Constat et travaux')
+    champ(21, 'Constat', 'Filtre colmaté, condensateur encrassé', None, 'A', 'B', 'G'); champ(22, 'Travaux réalisés', 'Nettoyage complet, filtre remplacé, essai de 20 minutes', None, 'A', 'B', 'G')
+    champ(23, 'À prévoir', 'Nettoyage du filtre tous les trois mois', None, 'A', 'B', 'G')
+    for r in (21, 22, 23): o.row_dimensions[r].height = 28
+    titre(25, 'Main-d\'œuvre, déplacement et pièces')
+    colonnes(26, ['À facturer', 'Désignation', 'Quantité', 'Prix unitaire HT', 'Total HT'])
+    ex = [('Oui', 'Main-d\'œuvre (heures ci-dessus)', '=F18', 200), ('Oui', 'Déplacement', 1, 100), ('Oui', 'Filtre', 2, 75), ('Non', 'Joint, compris dans le contrat', 1, 40)]
+    for r in range(27, 35):
+        v = ex[r - 27] if r - 27 < len(ex) else (None,) * 4
+        case(o, f'A{r}', v[0], saisie=True); case(o, f'B{r}', v[1], saisie=True); case(o, f'C{r}', v[2], saisie=r != 27, fmt='0.00'); case(o, f'D{r}', v[3], saisie=True, fmt='#,##0.00')
+        case(o, f'E{r}', f'=IF(OR(C{r}="",D{r}=""),"",ROUND(C{r}*D{r},2))', fmt='#,##0.00')
+    for r, lib, f in ((35, 'Total à facturer HT', '=SUMIFS(E27:E34,A27:A34,"Oui")'), (36, 'TVA', '=IF(Entreprise!B7="","Taux à saisir",ROUND(E35*Entreprise!B7,2))'), (37, 'Total à facturer TTC', '=IF(Entreprise!B7="","Taux à saisir",E35+E36)')):
+        o[f'B{r}'] = lib; o[f'B{r}'].font = Font(name='Arial', size=10, color=ENCRE, bold=r != 36); o[f'B{r}'].alignment = Alignment(horizontal='right')
+        case(o, f'E{r}', f, fmt='#,##0.00', gras=r != 36)
+    o['A38'] = '=IF(COUNTIF(F14:F17,"<0")>0,"À VÉRIFIER : une pause dépasse la durée de l\'intervention.",IF(SUMPRODUCT((E27:E34<>"")*(A27:A34=""))>0,"À FAIRE : une ligne chiffrée n\'indique pas si elle est à facturer.",""))'
+    o['A38'].font = alerte
+    titre(40, 'Résultat')
+    champ(41, 'État', 'Terminé'); champ(41, 'Revenir le', None, DATE, 'D', 'E', 'G')
+    titre(43, 'Matériel emporté (un exemplaire reste au client)')
+    champ(44, 'Appareil', None, None, 'A', 'B', 'G')
+    champ(45, 'Emporté le', None, DATE); champ(45, 'Rendu le', None, DATE, 'D', 'E', 'G')
+    o['A46'] = '=IF(AND(B44<>"",B45=""),"À FAIRE : écrivez la date à laquelle l\'appareil est emporté.",IF(AND(ISNUMBER(B45),ISNUMBER(E45)),IF(E45<B45,"À VÉRIFIER : la date de retour précède la date d\'enlèvement.",""),""))'
+    o['A46'].font = alerte
+    titre(48, 'Signatures')
+    champ(49, 'Technicien'); champ(49, 'Client', None, None, 'D', 'E', 'G'); champ(50, 'Signature'); champ(50, 'Signature', None, None, 'D', 'E', 'G'); o.row_dimensions[50].height = 42
+    for liste, zone in (('"Dépannage,Entretien préventif,Installation,Autre"', 'B9'), ('"Oui,Non"', 'A27:A34'), ('"Terminé,À revoir,En attente de pièce"', 'B41')):
+        d = DataValidation(type='list', formula1=liste, allow_blank=True); o.add_data_validation(d); d.add(zone)
+    o.print_area = 'A1:G50'; o.page_setup.orientation = 'portrait'; o.page_setup.paperSize = 9; o.page_setup.fitToWidth = 1; o.page_setup.fitToHeight = 1; o.sheet_properties.pageSetUpPr.fitToPage = True
+    o.page_margins.left = o.page_margins.right = 0.4; o.page_margins.top = o.page_margins.bottom = 0.4
+    t = wb.create_sheet('Registre')
+    t['A1'] = 'Registre des bons'; t['A1'].font = TITRE
+    t['A2'] = '="À planifier : "&COUNTIF(J5:J504,"À planifier")&" · En retard : "&COUNTIF(J5:J504,"En retard")&" · À faire signer : "&COUNTIF(J5:J504,"À faire signer")'; t['A2'].font = NORMAL
+    entete(t, 4, ['N° du bon', 'Demandé le', 'Client', 'Équipement', 'Technicien', 'Prévu le', 'Fait le', 'Signé', 'Total TTC', 'État'], [15, 13, 24, 30, 20, 13, 13, 9, 14, 16])
+    exr = [('BI-2027-001', datetime.date(2027, 1, 11), 'Client exemple', 'Climatiseur mural', 'Technicien exemple', datetime.date(2027, 1, 12), datetime.date(2027, 1, 12), 'Oui', None),
+           ('BI-2027-002', datetime.date(2027, 1, 12), 'Client exemple 2', 'Chauffe-eau', 'Technicien exemple', datetime.date(2027, 1, 13), datetime.date(2027, 1, 13), 'Non', None),
+           ('BI-2027-003', datetime.date(2027, 1, 12), 'Client exemple 3', 'Onduleur', 'Technicien exemple', datetime.date(2027, 1, 14), None, None, None),
+           ('BI-2027-004', datetime.date(2027, 1, 14), 'Client exemple 4', 'Portail automatique', 'Technicien exemple', datetime.date(2027, 1, 20), None, None, None),
+           ('BI-2027-005', datetime.date(2027, 1, 15), 'Client exemple 5', 'Pompe', None, None, None, None, None)]
+    for r in range(5, 505):
+        v = exr[r - 5] if r - 5 < len(exr) else (None,) * 9
+        for k, (val, fmt) in enumerate(zip(v, (None, DATE, None, None, None, DATE, DATE, None, '#,##0.00'))): case(t, f'{"ABCDEFGHI"[k]}{r}', val, saisie=True, fmt=fmt)
+        case(t, f'J{r}', f'=IF(A{r}="","",IF(G{r}<>"",IF(H{r}="Oui","Terminé","À faire signer"),IF(F{r}="","À planifier",IF(F{r}<Entreprise!$B$8,"En retard","Planifié"))))')
+    d = DataValidation(type='list', formula1='"Oui,Non"', allow_blank=True); t.add_data_validation(d); d.add('H5:H504')
+    t.conditional_formatting.add('J5:J504', FormulaRule(formula=['J5="En retard"'], fill=ROUGE))
+    t.auto_filter.ref = 'A4:J504'
+    p = wb.create_sheet('Préventif')
+    p['A1'] = 'Visites préventives'; p['A1'].font = TITRE
+    p['A2'] = '="En retard : "&COUNTIF(G5:G204,"En retard")&" · Dans les 30 jours : "&COUNTIF(G5:G204,"Dans les 30 jours")'; p['A2'].font = NORMAL
+    entete(p, 4, ['Client', 'Équipement', 'Lieu', 'Tous les (mois)', 'Dernière visite', 'Prochaine visite', 'État'], [26, 32, 30, 12, 15, 16, 19])
+    exp = [('Client exemple', 'Climatiseur mural', 'Bureau 2', 6, datetime.date(2026, 7, 10)), ('Client exemple 2', 'Chauffe-eau', 'Cuisine', 12, datetime.date(2026, 2, 5)), ('Client exemple 3', 'Onduleur', 'Local technique', 3, datetime.date(2026, 11, 30))]
+    for r in range(5, 205):
+        v = exp[r - 5] if r - 5 < len(exp) else (None,) * 5
+        for col, val, fmt in zip('ABCDE', v, (None, None, None, '0', DATE)): case(p, f'{col}{r}', val, saisie=True, fmt=fmt)
+        case(p, f'F{r}', f'=IF(OR(D{r}="",E{r}=""),"",EDATE(E{r},D{r}))', fmt=DATE)
+        case(p, f'G{r}', f'=IF(F{r}="","",IF(F{r}<Entreprise!$B$8,"En retard",IF(F{r}<=Entreprise!$B$8+30,"Dans les 30 jours","À jour")))')
+    p.conditional_formatting.add('G5:G204', FormulaRule(formula=['G5="En retard"'], fill=ROUGE))
+    p.auto_filter.ref = 'A4:G204'
+    for f in (g, t, p): f.page_setup.orientation = 'landscape'; f.page_setup.paperSize = 9; f.page_setup.fitToWidth = 1; f.page_setup.fitToHeight = 0; f.sheet_properties.pageSetUpPr.fitToPage = True
+    wb.properties.creator = 'Legantis'; wb.properties.lastModifiedBy = 'Legantis'
+    wb.save(chemin)
+
 
 MODELES = {
     ('logiciels', 'syndic', 'repartition-charges-copropriete', 'modele-repartition-charges-copropriete.xlsx'): syndic,
     ('logiciels', 'immobilier', 'quittance-de-loyer-maroc', 'modele-suivi-loyers-quittance.xlsx'): immobilier,
     ('logiciels', 'rh', 'gestion-des-conges-maroc', 'modele-suivi-conges.xlsx'): rh,
     ('logiciels', 'auto', 'ordre-de-reparation-garage', 'modele-ordre-de-reparation.xlsx'): auto,
+    ('logiciels', 'intervention', 'bon-d-intervention', 'modele-bon-d-intervention.xlsx'): intervention,
 }
 if __name__ == '__main__':
     for parties, fabrique in MODELES.items():

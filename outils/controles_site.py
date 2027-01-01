@@ -881,7 +881,7 @@ for lg, sans_paie in (('en', 'No payroll'), ('ar', 'دون حساب الأجور
 # démonstration et essai de SON logiciel (aucune autre démo), lien de téléchargement vers un .xlsx qui existe à côté de la page, JSON-LD Article +
 # fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
 # montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
-GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc', 'auto': 'ordre-de-reparation-garage'}
+GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc', 'auto': 'ordre-de-reparation-garage', 'intervention': 'bon-d-intervention'}
 # TTC des abonnements (17/12/2026) : chaque carte d'abonnement porte le montant TTC mensuel et annuel de config/commercial.json, recopié de l'API de
 # Legantis Pro (champ cards, 5aff4ff) et comparé à elle par outils/grille_pro.py. Le site n'en calcule aucun : la carte affiche la chaîne de la config.
 def _ttc(c):
@@ -894,9 +894,9 @@ if PRO_VALIDE:
             cartes = re.findall(r'<li class="pro-abo[ "].*?</a></li>', bloc, re.S)
             if len(cartes) != len(_CONF_PRO['abonnements']): echecs.append(f'{u}: {len(cartes)} cartes d\'abonnement au lieu de {len(_CONF_PRO["abonnements"])}'); continue
             for a, c in zip(_CONF_PRO['abonnements'], cartes):
-                m, n = _ttc(a.get('ttc_mensuel')), _ttc(a.get('ttc_annuel'))
+                m, an = _ttc(a.get('ttc_mensuel')), _ttc(a.get('ttc_annuel'))
                 if not m or f'<p class="pro-abo-ttc">soit {m}&nbsp;MAD&nbsp;TTC/mois</p>' not in c: echecs.append(f'{u}: carte {a["nom"]} sans son TTC mensuel de Legantis Pro')
-                if not n or f'({n}&nbsp;MAD&nbsp;TTC)' not in c: echecs.append(f'{u}: carte {a["nom"]} sans son TTC annuel de Legantis Pro')
+                if not an or f'({an}&nbsp;MAD&nbsp;TTC)' not in c: echecs.append(f'{u}: carte {a["nom"]} sans son TTC annuel de Legantis Pro')
 # Architecture de l'accueil FR (16/12/2026, maquette « vue d'ensemble » rendue dans l'identité Legantis) : une seule section « Sur mesure » (l'ancienne
 # section « Offres » y est fondue, plus de doublon), ouverte par le parcours C en quatre étapes ; une section Ressources qui mène à chaque guide métier.
 if BASE in pages and re.search(r"ni d'application hors ligne", visible(open(fichier(BASE), encoding='utf-8').read())): echecs.append(f'{BASE}: la FAQ dit encore que Legantis Pro n\'a aucune application hors ligne (application terrain d\'Intervention depuis le 17/12/2026)')

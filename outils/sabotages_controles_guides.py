@@ -18,11 +18,16 @@ S='site/logiciels/syndic/repartition-charges-copropriete/index.html'
 I='site/logiciels/immobilier/quittance-de-loyer-maroc/index.html'
 R='site/logiciels/rh/gestion-des-conges-maroc/index.html'
 A='site/logiciels/auto/ordre-de-reparation-garage/index.html'
+B='site/logiciels/intervention/bon-d-intervention/index.html'
 C='site/shopify-woocommerce-ou-sur-mesure-maroc/index.html'
 T=[
  ('guide Auto : fiche sans lien','site/logiciels/auto/index.html','href="ordre-de-reparation-garage/"','href="../"','aucun lien vers son guide ordre-de-reparation-garage/',True),
  ('guide Auto : modèle introuvable',A,'href="modele-ordre-de-reparation.xlsx"','href="modele.xlsx"','modèle modele.xlsx introuvable',True),
  ('accueil sans le guide Auto','site/index.html','href="logiciels/auto/ordre-de-reparation-garage/"','href="logiciels/auto/"','section Ressources sans lien vers le guide logiciels/auto/',True),
+ ('guide Intervention : fiche sans lien','site/logiciels/intervention/index.html','href="bon-d-intervention/"','href="../"','aucun lien vers son guide bon-d-intervention/',True),
+ ('guide Intervention : modèle introuvable',B,'href="modele-bon-d-intervention.xlsx"','href="modele.xlsx"','modèle modele.xlsx introuvable',True),
+ ('guide Intervention : démo d\'un autre logiciel',B,'demo?logiciel=intervention','demo?logiciel=auto','lien de démonstration vers un autre logiciel',True),
+ ('accueil sans le guide Intervention','site/index.html','href="logiciels/intervention/bon-d-intervention/"','href="logiciels/intervention/"','section Ressources sans lien vers le guide logiciels/intervention/',True),
  ('comparatif : sources sans date',C,'consultées le 01/01/2027','consultées récemment','comparatif sans sources officielles datées',True),
  ('comparatif : source officielle retirée',C,'https://help.shopify.com/','https://exemple.org/','comparatif sans sources officielles datées',True),
  ('comparatif : marques non attribuées',C,'sans lien avec Legantis','citées ici','comparatif sans la mention des marques',True),

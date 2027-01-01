@@ -1,4 +1,4 @@
-"""Vérifie les formules des quatre modèles Excel : copie, saisies connues, recalcul par LibreOffice (soffice --headless), relecture
+"""Vérifie les formules des cinq modèles Excel : copie, saisies connues, recalcul par LibreOffice (soffice --headless), relecture
 des valeurs calculées, et aucune cellule en erreur (#NAME?, #VALUE!, Err:…) dans aucune feuille.
     ~/.local/bin/uv run --no-project --with openpyxl python outils/test_modeles_xlsx.py
 Sortie 1 au premier écart. Sabotage : SABOTAGE=1 casse une formule de chaque copie ; le test doit alors échouer."""
@@ -143,6 +143,39 @@ wb = recalcule(f, {('Garage', 'B7'): 0, ('Ordre', 'A31'): 'En attente'})
 if wb:
     egal('auto TTC à taux zéro', wb['Ordre']['E42'].value, 1750)
     egal('auto supplément en attente signalé', wb['Ordre']['A43'].value, 'À FAIRE : un supplément attend la réponse du client.')
+
+# Intervention : 09:00–11:45 moins 15 min = 2,5 h à 200, déplacement 100, filtres 2 × 75, joint 40 non facturé ; puis une nuit 22:30–01:00.
+f = os.path.join(SITE, 'intervention', 'bon-d-intervention', 'modele-bon-d-intervention.xlsx')
+wb = recalcule(f, {})
+if wb:
+    sans_erreur('intervention (taux vide)', wb)
+    egal('intervention rappel du taux', (wb['Entreprise']['A10'].value or '').startswith('À FAIRE'), True)
+    egal('intervention TTC sans taux', wb['Bon']['E37'].value, 'Taux à saisir')
+s = {('Entreprise', 'B7'): 0.2, ('Bon', 'C15'): datetime.time(22, 30), ('Bon', 'D15'): datetime.time(1, 0), ('Bon', 'B44'): 'Carte électronique'}
+if SABOTAGE: s[('Bon', 'E35')] = '=SUM(E27:E34)'; s[('Bon', 'F15')] = '=ROUND((D15-C15)*24,2)'
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('intervention', wb)
+    o, t, p = wb['Bon'], wb['Registre'], wb['Préventif']
+    egal('intervention durée moins la pause', o['F14'].value, 2.5)
+    egal('intervention durée après minuit', o['F15'].value, 2.5)
+    egal('intervention main-d\'œuvre', o['E27'].value, 1000)
+    egal('intervention total à facturer HT', o['E35'].value, 1250)
+    egal('intervention TVA', o['E36'].value, 250)
+    egal('intervention TTC', o['E37'].value, 1500)
+    egal('intervention aucune alerte de ligne', o['A38'].value or '', '')
+    egal('intervention matériel sans date', (o['A46'].value or '').startswith('À FAIRE'), True)
+    for r, e in ((5, 'Terminé'), (6, 'À faire signer'), (7, 'En retard'), (8, 'Planifié'), (9, 'À planifier'), (10, '')): egal(f'intervention registre ligne {r}', t[f'J{r}'].value or '', e)
+    egal('préventif prochaine visite', str(p['F5'].value)[:10], '2027-01-10')
+    for r, e in ((5, 'En retard'), (6, 'Dans les 30 jours'), (7, 'À jour'), (8, '')): egal(f'préventif ligne {r}', p[f'G{r}'].value or '', e)
+wb = recalcule(f, {('Entreprise', 'B7'): 0, ('Bon', 'E14'): 300, ('Bon', 'A28'): None, ('Bon', 'B44'): 'Carte', ('Bon', 'B45'): datetime.date(2027, 1, 12), ('Bon', 'E45'): datetime.date(2027, 1, 10)})
+if wb:
+    egal('intervention pause trop longue', (wb['Bon']['A38'].value or '').startswith('À VÉRIFIER'), True)
+    egal('intervention retour avant enlèvement', (wb['Bon']['A46'].value or '').startswith('À VÉRIFIER'), True)
+wb = recalcule(f, {('Entreprise', 'B7'): 0, ('Bon', 'A28'): ''})
+if wb:
+    egal('intervention TTC à taux zéro', wb['Bon']['E37'].value, 650)
+    egal('intervention ligne sans choix signalée', (wb['Bon']['A38'].value or '').startswith('À FAIRE'), True)
 
 print(f'{n} vérifications, {len(echecs)} écart(s)' + (' (SABOTAGE)' if SABOTAGE else ''))
 for e in echecs: print('  ✗', e)

@@ -44,6 +44,7 @@
   {"cle": "logiciels.rh", "chemin": "/logiciels/rh/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-rh", "grappe": "logiciels"},
   {"cle": "logiciels.rh.gestion-des-conges-maroc", "chemin": "/logiciels/rh/gestion-des-conges-maroc/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-rh", "grappe": "logiciels"},
   {"cle": "logiciels.intervention", "chemin": "/logiciels/intervention/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-intervention", "grappe": "logiciels"},
+  {"cle": "logiciels.intervention.bon-d-intervention", "chemin": "/logiciels/intervention/bon-d-intervention/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-intervention", "grappe": "logiciels"},
   {"cle": "logiciels.auto", "chemin": "/logiciels/auto/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-auto", "grappe": "logiciels"},
   {"cle": "logiciels.auto.ordre-de-reparation-garage", "chemin": "/logiciels/auto/ordre-de-reparation-garage/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-auto", "grappe": "logiciels"},
   {"cle": "logiciels.btp", "chemin": "/logiciels/btp/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-btp", "grappe": "logiciels"},
