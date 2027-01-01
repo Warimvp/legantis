@@ -213,6 +213,31 @@ if wb:
 wb = recalcule(f, {('Marché', 'B17'): J(2027, 2, 10), ('Marché', 'B18'): 'Oui', ('Marché', 'B19'): J(2027, 2, 15)})
 if wb: egal('btp réponse envoyée', etat(wb), 'Réponse envoyée')
 
+# Grille « choisir un logiciel de syndic » : importances par défaut = 42 points, donc 84 au plus ; seuils du décret à leurs bornes exactes.
+f = os.path.join(SITE, 'syndic', 'choisir-logiciel-syndic', 'grille-choix-logiciel-syndic.xlsx')
+wb = recalcule(f, {})
+if wb:
+    sans_erreur('choix syndic (vide)', wb)
+    egal('choix importances', sum(wb['Grille'][f'D{r}'].value or 0 for r in range(5, 30)), 42)
+    egal('choix vide', wb['Résultat']['B8'].value, 'Pas encore noté'); egal('choix vide sans pourcentage', wb['Résultat']['B7'].value or '', ''); egal('choix recettes absentes', wb['Copropriété']['B16'].value, 'Recettes à saisir')
+s = {('Copropriété', 'B6'): 'Alpha'}
+for r in range(5, 25): s[('Grille', f'E{r}')] = 2; s[('Grille', f'F{r}')] = 1; s[('Grille', f'G{r}')] = 2
+s[('Grille', 'F5')] = 0; s[('Grille', 'G24')] = None
+if SABOTAGE: s[('Résultat', 'C7')] = '=SUM(Grille!F5:F29)/40'; s[('Résultat', 'C6')] = 0
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('choix syndic', wb); q = wb['Résultat']
+    egal('choix nom repris', (q['B3'].value, wb['Grille']['E4'].value), ('Alpha', 'Alpha'))
+    egal('choix tout vu', q['B7'].value, 1); egal('choix tout vu, conclusion', q['B8'].value, 'Tous les indispensables sont vus')
+    egal('choix pondéré', q['C7'].value, 39 / 84); egal('choix indispensable absent', (q['C6'].value, q['C8'].value), (1, 'Un point indispensable manque'))
+    egal('choix incomplet', (q['D5'].value, q['D7'].value or '', q['D8'].value), (19, '', 'Notation à terminer'))
+s = {('Grille', f'E{r}'): 2 for r in range(5, 25)}; s[('Grille', 'D9')] = 0; s[('Grille', 'E9')] = None; s[('Grille', 'B25')] = 'Critère ajouté'; s[('Grille', 'D25')] = 3; s[('Grille', 'E25')] = 1
+wb = recalcule(f, s)
+if wb: egal('choix critère écarté et critère ajouté', (wb['Résultat']['B4'].value, wb['Résultat']['B5'].value), (20, 20)); egal('choix pourcentage avec critère ajouté', wb['Résultat']['B7'].value, 81 / 84)
+for recettes, etats, rapport in ((200000, 'Annexes 10, 13-1 et 13-2 au moins', 'Non demandé à ce niveau'), (200001, 'Annexes 10, 11 et 12 au moins', 'Non demandé à ce niveau'), (499999, 'Annexes 10, 11 et 12 au moins', 'Non demandé à ce niveau'), (500000, 'Annexes 3 à 10', 'Non demandé à ce niveau'), (1000000, 'Annexes 3 à 10', 'Non demandé à ce niveau'), (1000001, 'Annexes 3 à 10', 'Oui')):
+    wb = recalcule(f, {('Copropriété', 'B5'): recettes})
+    if wb: egal(f'choix seuil {recettes}', (wb['Copropriété']['B16'].value, wb['Copropriété']['B17'].value), (etats, rapport))
+
 print(f'{n} vérifications, {len(echecs)} écart(s)' + (' (SABOTAGE)' if SABOTAGE else ''))
 for e in echecs: print('  ✗', e)
 sys.exit(1 if echecs else 0)

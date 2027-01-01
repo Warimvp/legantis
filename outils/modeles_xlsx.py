@@ -589,8 +589,102 @@ def btp(chemin):
     wb.save(chemin)
 
 
+# ── Syndic : grille de comparaison de logiciels (01/01/2027) ─────────────────────────────────────────────────────────────────────
+# Aucun nom d'éditeur, aucune note remplie d'avance. Les seuils du décret n° 2.23.700 sont des cases modifiables, avec leur source.
+CRITERES_SYNDIC = [
+    ('Lots et charges', 'Contrôle des quotes-parts', 'Saisissez un lot faux exprès : le logiciel signale-t-il que la somme ne fait plus le total du règlement ?', 3),
+    ('Lots et charges', 'Plusieurs clés de répartition', 'Faites répartir une dépense d\'ascenseur entre les seuls lots qu\'elle concerne (loi 18-00, art. 36).', 2),
+    ('Lots et charges', 'Appels de fonds par lot', 'Lancez un appel sur un budget voté, à la période décidée par l\'assemblée (art. 24).', 3),
+    ('Lots et charges', 'Reçu et paiement partiel', 'Encaissez la moitié d\'un appel : obtenez-vous un reçu et un solde juste (art. 26) ?', 3),
+    ('Lots et charges', 'Situation d\'un copropriétaire', 'Demandez le compte d\'un copropriétaire à une date passée.', 3),
+    ('Comptabilité', 'Budget comparé au réalisé', 'Affichez le budget voté en face des dépenses de l\'exercice (art. 24).', 2),
+    ('Comptabilité', 'Plan comptable, journal et grand livre', 'Ouvrez le journal : les comptes sont-ils ceux du décret n° 2.23.700 (annexe 2) ?', 2),
+    ('Comptabilité', 'États de fin d\'exercice', 'Faites sortir les états qui correspondent à vos recettes (feuille « Copropriété »).', 2),
+    ('Comptabilité', 'Rapprochement avec la banque', 'Pointez trois lignes d\'un relevé bancaire avec les écritures.', 1),
+    ('Assemblées', 'Convocation et preuve d\'envoi', 'Demandez ce que le logiciel envoie, et quelle preuve vous gardez (art. 16 quinquies).', 2),
+    ('Assemblées', 'Présence, mandats et voix', 'Notez un présent, un représenté et un absent : les quotes-parts suivent-elles (art. 16 nonies et 16 decies) ?', 2),
+    ('Assemblées', 'Procès-verbal retrouvé', 'Retrouvez une décision votée l\'an dernier et son procès-verbal.', 2),
+    ('Copropriétaires', 'Accès des copropriétaires', 'Connectez-vous comme un copropriétaire : que voit-il, et que ne voit-il pas ?', 1),
+    ('Copropriétaires', 'Français et arabe', 'Changez la langue, puis imprimez un appel de fonds en arabe.', 1),
+    ('Copropriétaires', 'Usage au téléphone', 'Refaites un encaissement depuis votre propre téléphone.', 1),
+    ('Données et contrat', 'Export complet', 'Exportez lots, soldes, écritures et pièces, puis ouvrez les fichiers sans le logiciel (art. 28).', 3),
+    ('Données et contrat', 'Droits de chaque personne', 'Créez un accès qui consulte sans pouvoir modifier.', 1),
+    ('Données et contrat', 'Reprise de vos données', 'Faites reprendre cinq lots et leurs soldes depuis votre fichier actuel.', 2),
+    ('Données et contrat', 'Fin du contrat', 'Lisez la clause : durée, préavis, délai pour récupérer les données, puis suppression.', 3),
+    ('Données et contrat', 'Prix écrit en entier', 'Demandez par écrit ce qui est compris, ce qui est en option et ce qui change avec le nombre de lots.', 3),
+]
+
+
+def choix_syndic(chemin):
+    wb = Workbook()
+    mode_emploi(wb, 'Comparer des logiciels de syndic', [
+        '1. Feuille « Copropriété » : nom, nombre de lots, recettes de l\'exercice et nom des trois logiciels comparés. La feuille indique les états comptables que le décret n° 2.23.700 attache à vos recettes.',
+        '2. Feuille « Grille » : réglez l\'importance de chaque critère pour vous. 3 = indispensable, 2 = important, 1 = utile, 0 = ne compte pas.',
+        '3. Pendant chaque démonstration, faites l\'essai décrit, puis notez ce que vous avez vu. 2 = vu et satisfaisant, 1 = vu en partie, 0 = absent ou seulement promis.',
+        '4. Feuille « Résultat » : le pourcentage tient compte de l\'importance. Un critère indispensable noté 0 est signalé, quel que soit le pourcentage.',
+        'Notez seulement ce que vous avez vu fonctionner. Cinq lignes libres, en bas de la grille, reçoivent vos propres critères.',
+    ], ['Sources (consultées le 01/01/2027) : loi n° 18-00 relative au statut de la copropriété des immeubles bâtis, modifiée par les lois n° 106-12 et n° 39-24, articles 16 quinquies, 16 nonies, 16 decies, 24, 26, 28 et 36 ; décret n° 2.23.700 du 23 janvier 2025, Bulletin officiel n° 7391 du 31 mars 2025 (texte arabe, adala.justice.gov.ma).',
+        'Guide : https://legantis.net/logiciels/syndic/choisir-logiciel-syndic/',
+        'Legantis édite un logiciel de syndic, Legantis Syndic. La grille ne note aucun logiciel d\'avance, le nôtre compris.'])
+    p = wb.create_sheet('Copropriété')
+    for col, l in zip('ABC', (48, 34, 74)): p.column_dimensions[col].width = l
+    p['A1'] = 'Votre copropriété'; p['A1'].font = TITRE
+    for i, (lib, val, fmt, aide) in enumerate([
+            ('Copropriété', None, None, 'Facultatif'),
+            ('Nombre de lots', None, '#,##0', 'Plusieurs éditeurs fixent leur prix d\'après ce nombre'),
+            ('Recettes de l\'exercice', None, MAD, 'Contributions appelées et autres produits du syndicat sur l\'année'),
+            ('Logiciel 1', 'Logiciel 1', None, 'Remplacez par le nom du logiciel'),
+            ('Logiciel 2', 'Logiciel 2', None, ''),
+            ('Logiciel 3', 'Logiciel 3', None, '')], start=3):
+        p.cell(row=i, column=1, value=lib).font = NORMAL; case(p, f'B{i}', val, saisie=True, fmt=fmt); p.cell(row=i, column=3, value=aide).font = NOTE
+    p['A11'] = 'Seuils du décret n° 2.23.700 (à relire si le texte change)'; p['A11'].font = Font(name='Arial', size=10, color=ENCRE, bold=True)
+    for i, (lib, val, aide) in enumerate([
+            ('États les plus simples : recettes jusqu\'à', 200000, 'Article premier du décret'),
+            ('États complets : recettes à partir de', 500000, 'Article premier du décret'),
+            ('Rapport d\'un professionnel : recettes au-delà de', 1000000, 'Annexe 1, article 12')], start=12):
+        p.cell(row=i, column=1, value=lib).font = NORMAL; case(p, f'B{i}', val, saisie=True, fmt=MAD); p.cell(row=i, column=3, value=aide).font = NOTE
+    for i, (lib, f) in enumerate([
+            ('États de fin d\'exercice', '=IF(NOT(ISNUMBER(B5)),"Recettes à saisir",IF(B5>=B13,"Annexes 3 à 10",IF(B5>B12,"Annexes 10, 11 et 12 au moins","Annexes 10, 13-1 et 13-2 au moins")))'),
+            ('Rapport d\'un professionnel sur les comptes', '=IF(NOT(ISNUMBER(B5)),"Recettes à saisir",IF(B5>B14,"Oui","Non demandé à ce niveau"))')], start=16):
+        p.cell(row=i, column=1, value=lib).font = Font(name='Arial', size=10, color=ENCRE, bold=True); case(p, f'B{i}', f)
+    l = wb.create_sheet('Grille')
+    l['A1'] = 'Vingt critères à vérifier en démonstration'; l['A1'].font = TITRE
+    l['A2'] = 'Importance : 3 indispensable, 2 important, 1 utile, 0 ne compte pas. Note : 2 vu et satisfaisant, 1 en partie, 0 absent ou seulement promis.'; l['A2'].font = NOTE
+    entete(l, 4, ['Thème', 'Critère', 'L\'essai à faire', 'Importance', 1, 2, 3, 'Remarques'], [20, 34, 66, 12, 15, 15, 15, 36])
+    for col, src in zip('EFG', (6, 7, 8)): l[f'{col}4'] = f'=Copropriété!B{src}'
+    haut = Alignment(wrap_text=True, vertical='top')
+    for r in range(5, 30):
+        th, cr, es, im = CRITERES_SYNDIC[r - 5] if r - 5 < len(CRITERES_SYNDIC) else (None, None, None, None)
+        for col, v in zip('ABC', (th, cr, es)): case(l, f'{col}{r}', v, saisie=th is None).alignment = haut
+        for col, v in zip('DEFGH', (im, None, None, None, None)): case(l, f'{col}{r}', v, saisie=True).alignment = Alignment(wrap_text=True, vertical='top', horizontal=None if col == 'H' else 'center')
+        l.row_dimensions[r].height = 28
+    dv = DataValidation(type='list', formula1='"0,1,2,3"', allow_blank=True, showErrorMessage=True, errorTitle='Importance', error='0, 1, 2 ou 3'); l.add_data_validation(dv); dv.add('D5:D29')
+    dv = DataValidation(type='list', formula1='"0,1,2"', allow_blank=True, showErrorMessage=True, errorTitle='Note', error='0, 1 ou 2'); l.add_data_validation(dv); dv.add('E5:G29')
+    l.conditional_formatting.add('E5:G29', FormulaRule(formula=['AND($D5=3,ISNUMBER(E5),E5=0)'], fill=ROUGE))
+    l.freeze_panes = 'C5'
+    s = wb.create_sheet('Résultat')
+    s['A1'] = 'Résultat'; s['A1'].font = TITRE
+    entete(s, 3, ['', 1, 2, 3], [44, 30, 30, 30])
+    for i, lib in enumerate(('Critères qui comptent', 'Critères notés', 'Indispensables notés 0', 'Résultat pondéré', 'À retenir'), start=4): s.cell(row=i, column=1, value=lib).font = NORMAL
+    for col, src, n in zip('BCD', (6, 7, 8), 'EFG'):
+        s[f'{col}3'] = f'=Copropriété!B{src}'
+        N, D = f'Grille!{n}$5:{n}$29', 'Grille!$D$5:$D$29'
+        case(s, f'{col}4', f'=COUNTIF({D},">0")')
+        case(s, f'{col}5', f'=COUNTIFS({D},">0",{N},">=0")')
+        case(s, f'{col}6', f'=COUNTIFS({D},3,{N},0)')
+        case(s, f'{col}7', f'=IF(OR({col}4=0,{col}5<{col}4),"",SUMPRODUCT({D},{N})/(2*SUM({D})))', fmt='0%')
+        case(s, f'{col}8', f'=IF({col}5=0,"Pas encore noté",IF({col}6>0,"Un point indispensable manque",IF({col}5<{col}4,"Notation à terminer","Tous les indispensables sont vus")))').alignment = Alignment(wrap_text=True, vertical='top')
+    s.conditional_formatting.add('B8:D8', FormulaRule(formula=['B$6>0'], fill=ROUGE)); s.row_dimensions[8].height = 30
+    s['A10'] = 'Le pourcentage classe des réponses, pas des éditeurs. Deux résultats proches se départagent sur le contrat, l\'export des données et l\'accueil que vous avez reçu.'; s['A10'].font = NOTE
+    for f in wb.worksheets: f.page_setup.orientation = 'landscape'; f.page_setup.paperSize = 9; f.page_setup.fitToWidth = 1; f.page_setup.fitToHeight = 0; f.sheet_properties.pageSetUpPr.fitToPage = True
+    l.page_setup.fitToHeight = 1   # vingt-cinq lignes : une seule feuille à emporter en démonstration
+    wb.properties.creator = 'Legantis'; wb.properties.lastModifiedBy = 'Legantis'
+    wb.save(chemin)
+
+
 MODELES = {
     ('logiciels', 'syndic', 'repartition-charges-copropriete', 'modele-repartition-charges-copropriete.xlsx'): syndic,
+    ('logiciels', 'syndic', 'choisir-logiciel-syndic', 'grille-choix-logiciel-syndic.xlsx'): choix_syndic,
     ('logiciels', 'immobilier', 'quittance-de-loyer-maroc', 'modele-suivi-loyers-quittance.xlsx'): immobilier,
     ('logiciels', 'rh', 'gestion-des-conges-maroc', 'modele-suivi-conges.xlsx'): rh,
     ('logiciels', 'auto', 'ordre-de-reparation-garage', 'modele-ordre-de-reparation.xlsx'): auto,

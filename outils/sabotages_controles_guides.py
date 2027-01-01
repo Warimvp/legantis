@@ -15,6 +15,7 @@ def essai(nom, fichier, ancien, nouveau, attendu, tous=False):
     shutil.rmtree(t)
     return ok
 S='site/logiciels/syndic/repartition-charges-copropriete/index.html'
+Y='site/logiciels/syndic/choisir-logiciel-syndic/index.html'
 I='site/logiciels/immobilier/quittance-de-loyer-maroc/index.html'
 R='site/logiciels/rh/gestion-des-conges-maroc/index.html'
 A='site/logiciels/auto/ordre-de-reparation-garage/index.html'
@@ -23,6 +24,24 @@ W='site/logiciels/btp/attachement-de-travaux-maroc/index.html'
 D='site/cahier-des-charges-site-web-application/index.html'
 C='site/shopify-woocommerce-ou-sur-mesure-maroc/index.html'
 T=[
+ ('choix syndic : fiche sans lien','site/logiciels/syndic/index.html','href="choisir-logiciel-syndic/"','href="../"','aucun lien vers son guide choisir-logiciel-syndic/',True),
+ ('choix syndic : accueil sans lien','site/index.html','href="logiciels/syndic/choisir-logiciel-syndic/"','href="logiciels/syndic/"','section Ressources sans lien vers le guide logiciels/syndic/choisir',True),
+ ('choix syndic : grille introuvable',Y,'href="grille-choix-logiciel-syndic.xlsx"','href="grille.xlsx"','modèle grille.xlsx introuvable',True),
+ ('choix syndic : prix d\'un éditeur',Y,'tarifs publiés selon le nombre de lots'.capitalize(),'Tarif de 100 DH par mois','montant écrit',False),
+ ('choix syndic : seuil répété hors du texte officiel',Y,'Un tableur peut préparer','À 200&nbsp;000&nbsp;dirhams, un tableur peut préparer','montant écrit',False),
+ ('choix syndic : seuil faussé',Y,'Jusqu\'à 200&nbsp;000','Jusqu\'à 250&nbsp;000','montant écrit',False),
+ ('choix syndic : concurrent dans le titre',Y,'<title>Choisir un logiciel','<title>Syndy ou autre : choisir un logiciel','nom d\'un concurrent (Syndy)',False),
+ ('choix syndic : concurrent dans le h1',Y,'un logiciel de syndic au&nbsp;Maroc</h1>','un logiciel comme Syndic Connect</h1>','nom d\'un concurrent (Syndic Connect)',False),
+ ('choix syndic : affirmé au lieu d\'annoncé',Y,'<h3>Syndic360</h3><p>Annonce la','<h3>Syndic360</h3><p>Offre la','Syndic360 décrit sans « Annonce »',False),
+ ('choix syndic : éditeur retiré',Y,'<h3>SyndicApp</h3>','<h3>Autre</h3>','éditeurs absents, en trop',False),
+ ('choix syndic : « non essayé » retiré',Y,'Nous n\'avons essayé aucun de ces logiciels','Nous avons comparé ces logiciels','non dits « non essayés »',False),
+ ('choix syndic : limites retirées',Y,'Pas de comptabilité du syndicat','Comptabilité du syndicat','limites de Legantis Syndic absentes',False),
+ ('choix syndic : limite du reçu retirée',Y,', ni reçu ou appel de fonds en PDF','','limite « reçu »',False),
+ ('choix syndic : limite de l\'export retirée',Y,', et sans les pièces jointes','','limite « export »',False),
+ ('choix syndic : intérêt caché',Y,'nous avons donc un intérêt dans cette comparaison','nous sommes neutres','sans notre intérêt écrit',False),
+ ('choix syndic : superlatif',Y,'Sept essais à faire','Le meilleur logiciel : sept essais à faire','superlatif',False),
+ ('choix syndic : source d\'éditeur retirée',Y,'SyndicApp (<a href="https://syndicapp.ma/">accueil</a>)','SyndicApp','sans sources officielles datées',False),
+ ('choix syndic : conformité promise',Y,'Il contrôle la somme','Conforme à la loi, il contrôle la somme','conformité non validée',False),
  ('guide Auto : fiche sans lien','site/logiciels/auto/index.html','href="ordre-de-reparation-garage/"','href="../"','aucun lien vers son guide ordre-de-reparation-garage/',True),
  ('guide Auto : modèle introuvable',A,'href="modele-ordre-de-reparation.xlsx"','href="modele.xlsx"','modèle modele.xlsx introuvable',True),
  ('accueil sans le guide Auto','site/index.html','href="logiciels/auto/ordre-de-reparation-garage/"','href="logiciels/auto/"','section Ressources sans lien vers le guide logiciels/auto/',True),

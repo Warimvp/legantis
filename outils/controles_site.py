@@ -16,6 +16,11 @@ BASE = 'https://legantis.net/'
 _CONF_PRO = (json.load(open(os.path.join(RACINE, '..', 'config', 'commercial.json'), encoding='utf-8')).get('pro') or {}) if os.path.exists(os.path.join(RACINE, '..', 'config', 'commercial.json')) else {}
 PRO_VALIDE = _CONF_PRO.get('valide') is True
 def sans_pro(h): return re.sub(r'<!-- commercial:pro-[a-z-]+[^>]*-->.*?<!-- /commercial -->', '', h, flags=re.S) if PRO_VALIDE else h
+# Montants admis dans un guide : les seuils d'un texte officiel, mot pour mot, et rien d'autre.
+SEUILS_GUIDE = {'choisir-logiciel-syndic': ("Jusqu'à 200 000 dirhams", 'Plus de 200 000 et moins de 500 000 dirhams', 'À partir de 500 000 dirhams', "Au-delà d'un million de dirhams")}
+def sans_seuils(g, t):
+    for s in SEUILS_GUIDE.get(g, ()): t = t.replace(s, '', 1)
+    return t
 def sans_nav(h): return re.sub(r'<nav class="nav-bureau".*?</nav>|<nav id="menu" class="menu-plein".*?</nav>', '', h, flags=re.S)
 sm = open(os.path.join(RACINE, 'sitemap.xml'), encoding='utf-8').read()
 urls = [BASE + u for u in re.findall(r'<loc>https://legantis.net/([^<]*)</loc>', sm)]
@@ -515,7 +520,7 @@ if os.path.exists(CONFIG):
                 if os.path.relpath(dossier, RACINE).replace(os.sep, '/') + '/' not in GUIDES_PRIX: echecs.append(f'{relatif}: montants « du marché » hors des guides de prix')
                 elif not re.search(r'<p class="guide-source">[^<]*relev[ée]s? le \d{2}/\d{2}/\d{4}', t): echecs.append(f'{relatif}: montants du marché sans méthode ni date de relevé (p.guide-source)')
                 else: t = re.sub(r'<span class="marche">[^<]*</span>', '', t)
-            t = sans_pro(t)
+            t = sans_seuils(os.path.basename(dossier), sans_pro(t))
             for m in re.findall(r'(\d[\d ]*\d|\d)\s*(?:MAD|DH|dirhams)\b', t):
                 if m.strip() not in ADMIS | montants_valides: echecs.append(f'{relatif}: montant « {m} MAD » non validé dans config/commercial.json')
             if not conf.get('packs') and re.search(r'\b(pack starter|pack business|prix_mad)\b', re.sub(r'<script type="application/ld\+json">.*?</script>', '', t, flags=re.S), re.I) and not relatif.endswith('conversion.js'): echecs.append(f'{relatif}: offre non validée publiée')
@@ -882,6 +887,8 @@ for lg, sans_paie in (('en', 'No payroll'), ('ar', 'دون حساب الأجور
 # fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
 # montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
 GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc', 'auto': 'ordre-de-reparation-garage', 'intervention': 'bon-d-intervention', 'btp': 'attachement-de-travaux-maroc'}
+# Une fiche peut avoir un second guide, d'une autre intention (syndic : répartir les charges / choisir un logiciel, 01/01/2027).
+GUIDES_TOUS = list(GUIDES_PRO.items()) + [('syndic', 'choisir-logiciel-syndic')]
 # TTC des abonnements (17/12/2026) : chaque carte d'abonnement porte le montant TTC mensuel et annuel de config/commercial.json, recopié de l'API de
 # Legantis Pro (champ cards, 5aff4ff) et comparé à elle par outils/grille_pro.py. Le site n'en calcule aucun : la carte affiche la chaîne de la config.
 def _ttc(c):
@@ -907,14 +914,14 @@ if BASE in pages:
     pc = sm and re.search(r'<div class="parcours-voie parcours-voie--ligne[^"]*">.*?<ol class="parcours-etapes">(.*?)</ol>', sm.group(0), re.S)
     if not pc or len(re.findall(r'<li>', pc.group(1))) != 4: echecs.append(f'{BASE}: parcours C « Projet sur mesure » absent de la section Sur mesure ou sans ses quatre étapes')
     rs = re.search(r'<section[^>]*id="ressources".*?</section>', h, re.S)
-    for f, g in GUIDES_PRO.items():
+    for f, g in GUIDES_TOUS:
         if not rs or f'href="logiciels/{f}/{g}/"' not in rs.group(0): echecs.append(f'{BASE}: section Ressources sans lien vers le guide logiciels/{f}/{g}/')
 guides_sm = sorted(u[len(BASE + 'logiciels/'):-1] for u in pages if u.startswith(BASE + 'logiciels/') and u[len(BASE + 'logiciels/'):-1].count('/') == 1)
-if guides_sm != sorted(f + '/' + g for f, g in GUIDES_PRO.items()): echecs.append(f'guides des logiciels du sitemap {guides_sm} ≠ {sorted(f + "/" + g for f, g in GUIDES_PRO.items())}')
-for f, g in GUIDES_PRO.items():
+if guides_sm != sorted(f + '/' + g for f, g in GUIDES_TOUS): echecs.append(f'guides des logiciels du sitemap {guides_sm} ≠ {sorted(f + "/" + g for f, g in GUIDES_TOUS)}')
+for f, g in GUIDES_TOUS:
     u = BASE + 'logiciels/' + f + '/' + g + '/'
     if u not in pages: continue
-    h = sans_nav(open(fichier(u), encoding='utf-8').read()); t = visible(sans_pro(h))
+    h = sans_nav(open(fichier(u), encoding='utf-8').read()); t = sans_seuils(g, re.sub(r'\s+', ' ', visible(sans_pro(h)).replace('\xa0', ' ')))
     if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers sa fiche ../ (pilier)')
     pilier = BASE + 'logiciels/' + f + '/'
     if pilier in pages and g + '/' not in pages[pilier].hrefs: echecs.append(f'{pilier}: aucun lien vers son guide {g}/')
@@ -941,7 +948,9 @@ for f, g in GUIDES_PRO.items():
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: guide RH sans « sans module de paie »')
 # Pages qui citent la marque d'un tiers pour comparer (01/01/2027 ; loi 31-08, art. 22 : loyal, vérifiable, jamais trompeur) : sources datées avec lien vers le
 # site officiel de chaque marque, marques dites sans lien avec Legantis, notre intérêt écrit, aucun montant, aucun superlatif ni dénigrement, aucune image.
-COMPARATIFS = {'shopify-woocommerce-ou-sur-mesure-maroc/': ('https://help.shopify.com/', 'https://wordpress.org/')}
+CHOIX_SYNDIC = 'logiciels/syndic/choisir-logiciel-syndic/'
+EDITEURS_SYNDIC = {'Syndic Connect': 'https://syndicconnect.ma/', 'Syndic Platform': 'https://syndic-platform.ma/', 'Syndic360': 'https://syndic360.ma/', 'SyndicApp': 'https://syndicapp.ma/', 'Syndy': 'https://syndy.ma/'}
+COMPARATIFS = {'shopify-woocommerce-ou-sur-mesure-maroc/': ('https://help.shopify.com/', 'https://wordpress.org/'), CHOIX_SYNDIC: tuple(EDITEURS_SYNDIC.values())}
 for rel, officiels in COMPARATIFS.items():
     u = BASE + rel
     if u not in pages: echecs.append(f'{u}: page comparative absente du sitemap'); continue
@@ -950,9 +959,23 @@ for rel, officiels in COMPARATIFS.items():
     if not re.search(r'consultées? le \d{2}/\d{2}/\d{4}', src.replace('&nbsp;', ' ')) or any(f'href="{o}' not in src for o in officiels): echecs.append(f'{u}: comparatif sans sources officielles datées')
     if 'marques de leurs propriétaires, sans lien avec Legantis' not in t: echecs.append(f'{u}: comparatif sans la mention des marques')
     if 'nous avons donc un intérêt dans cette comparaison' not in t: echecs.append(f'{u}: comparatif sans notre intérêt écrit')
-    if re.search(r'\d[\d ]*\s*(MAD|DH|dirhams?|dollars|€|\$)', t, re.I): echecs.append(f'{u}: montant écrit dans un comparatif')
+    if re.search(r'\d[\d ]*\s*(MAD|DH|dirhams?|dollars|€|\$)', sans_seuils(rel.rstrip('/').split('/')[-1], re.sub(r'\s+', ' ', t.replace('\xa0', ' '))), re.I): echecs.append(f'{u}: montant écrit dans un comparatif')
     if re.search(r'\b(meilleure?s?|n° ?1|numéro un|leader|arnaque|dangereu(x|se)|dépassée?s?|le moins cher)\b', visible(corps), re.I): echecs.append(f'{u}: superlatif ou dénigrement dans un comparatif')
     if '<img' in corps: echecs.append(f'{u}: image dans un comparatif (jamais le logo d\'un tiers)')
+# Comparatif qui nomme des concurrents directs : aucun nom dans le titre, la description, le h1 ni l'adresse ; ordre alphabétique ; ce qui vient d'un éditeur est
+# dit « annoncé » et non essayé ; les limites de Legantis Syndic sont écrites sur la même page.
+if BASE + CHOIX_SYNDIC in pages:
+    u = BASE + CHOIX_SYNDIC; h = sans_nav(open(fichier(u), encoding='utf-8').read()); t = re.sub(r'\s+', ' ', visible(h).replace('\xa0', ' '))
+    tete = ' '.join(re.findall(r'<title>.*?</title>|<meta [^>]*>|<h1.*?</h1>|<script type="application/ld\+json">.*?</script>', h, re.S))
+    for nom in EDITEURS_SYNDIC:
+        if nom.lower() in tete.lower(): echecs.append(f'{u}: nom d\'un concurrent ({nom}) dans le titre, la description, le h1 ou les données structurées')
+    offres = re.search(r'<section[^>]*id="offres".*?</section>', h, re.S); offres = offres.group(0) if offres else ''
+    cartes_ed = re.findall(r'<h3>([^<]+)</h3><p>(.*?)</p>', offres, re.S)
+    if [n for n, _ in cartes_ed][:-1] != list(EDITEURS_SYNDIC): echecs.append(f'{u}: éditeurs absents, en trop ou hors de l\'ordre alphabétique')
+    for nom, c in cartes_ed[:-1]:
+        if not c.startswith('Annonce ') or f'href="{EDITEURS_SYNDIC.get(nom, "?")}' not in c: echecs.append(f'{u}: {nom} décrit sans « Annonce » ou sans lien vers son site')
+    for phrase, raison in (("Nous n'avons essayé aucun de ces logiciels", 'logiciels concurrents non dits « non essayés »'), ('Pas de comptabilité du syndicat', 'limites de Legantis Syndic absentes'), ('ni reçu ou appel de fonds en PDF', 'limite « reçu » de Legantis Syndic absente'), ('sans les pièces jointes', 'limite « export » de Legantis Syndic absente'), ("Cette liste n'est pas complète", 'liste non dite incomplète')):
+        if phrase not in t: echecs.append(f'{u}: {raison}')
 # Guide « cahier des charges » (01/01/2027) : à la racine, hors des guides de logiciel. Trois documents Word à côté de la page (outils/modeles_docx.py), exemples
 # dits fictifs, loi 09-08 et loi 2-00 citées avec leurs sources officielles datées, renvoi au juriste, aucun montant, lié depuis l'accueil et les prestations.
 CDC = 'cahier-des-charges-site-web-application/'

@@ -54,6 +54,7 @@
   {"cle": "logiciels.immobilier.quittance-de-loyer-maroc", "chemin": "/logiciels/immobilier/quittance-de-loyer-maroc/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-immobilier", "grappe": "logiciels"},
   {"cle": "logiciels.syndic", "chemin": "/logiciels/syndic/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-syndic", "grappe": "logiciels"},
   {"cle": "logiciels.syndic.repartition-charges-copropriete", "chemin": "/logiciels/syndic/repartition-charges-copropriete/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-syndic", "grappe": "logiciels"},
+  {"cle": "logiciels.syndic.choisir-logiciel-syndic", "chemin": "/logiciels/syndic/choisir-logiciel-syndic/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-syndic", "grappe": "logiciels"},
   {"cle": "etude-de-cas-joutia", "chemin": "/etude-de-cas-joutia/", "langue": "fr", "type": "preuve", "statut": "publiee", "indexation": "index", "produit": "joutia", "grappe": "realisations"},
   {"cle": "404", "chemin": "/404.html", "langue": "fr", "type": "technique", "statut": "publiee", "indexation": "noindex"},
   {"cle": "credits", "chemin": "/credits/", "langue": "fr", "type": "technique", "statut": "publiee", "indexation": "noindex"},
