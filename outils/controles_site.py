@@ -862,6 +862,12 @@ for f in FICHES_PRO:
     # Depuis la migration Pro 0047 (DC-20), RH, Intervention, BTP et Immobilier joignent leurs pièces sans E-Doc.
     if re.search(r'E-Doc doit être souscrit', t): echecs.append(f'{u}: dit encore qu\'E-Doc doit être souscrit pour joindre des pièces (faux depuis 0047)')
     if '../' not in pages[u].hrefs: echecs.append(f'{u}: pas de lien vers la page des logiciels')
+    # Fiche E-Doc (01/01/2027) : elle vise « GED Maroc » ; « e doc » seul est surtout tapé pour se connecter au portail d'une école ou d'un employeur.
+    if f == 'e-doc':
+        for nom, motif in (('titre', r'<title>[^<]*\bGED\b'), ('description', r'<meta name="description" content="[^"]*\(GED\)'), ('h1', r'<h1[^>]*>[^<]*\bGED\b')):
+            if not re.search(motif, h): echecs.append(f'{u}: {nom} sans « GED »')
+        if 'ni au portail d\'une école' not in t: echecs.append(f'{u}: ne dit plus que Legantis E-Doc n\'est pas le portail d\'une école ou d\'un employeur')
+        if t.count('OCR') < 2: echecs.append(f'{u}: l\'absence d\'OCR doit rester écrite dans les limites et dans les questions')
     if BASE + 'logiciels/' in pages and f + '/' not in pages[BASE + 'logiciels/'].hrefs: echecs.append(f'{BASE}logiciels/: aucun lien vers la fiche {f}/')
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: Legantis RH présenté sans dire « sans module de paie »')
     # Application terrain d'Intervention (Pro fac699f, déployée le 17/12/2026) : la fiche la présente, et ni elle ni l'accueil ne disent plus

@@ -54,6 +54,12 @@ T=[
  ('Joutia : protection acheteurs','site/etude-de-cas-joutia/index.html','<p>L\'acheteur et le vendeur discutent','<p>Protection acheteurs incluse. L\'acheteur et le vendeur discutent','« protection acheteurs »'),
  ('Joutia : conçue par Legantis','site/etude-de-cas-joutia/index.html','<p>L\'application iPhone, l\'application Android et le site web.</p>','<p>Conçue par Legantis pour iPhone, Android et le web.</p>','« conçu par Legantis »'),
  ('Joutia : App Store hors du Maroc','site/etude-de-cas-joutia/index.html','https://apps.apple.com/ma/app/joutia/','https://apps.apple.com/app/joutia/','hors de la boutique marocaine',True),
+ # Fiche E-Doc et « GED » (01/01/2027)
+ ('E-Doc : titre sans « GED »','site/logiciels/e-doc/index.html','<title>Logiciel de GED','<title>Logiciel de documents','titre sans « GED »'),
+ ('E-Doc : description sans « GED »','site/logiciels/e-doc/index.html','content="Logiciel de gestion électronique des documents (GED)','content="Logiciel de gestion électronique des documents','description sans « GED »'),
+ ('E-Doc : h1 sans « GED »','site/logiciels/e-doc/index.html','<h1 id="titre">Logiciel de GED','<h1 id="titre">Logiciel','h1 sans « GED »'),
+ ('E-Doc : confusion avec le portail d\'une école','site/logiciels/e-doc/index.html','Il n\'est lié ni au portail d\'une école','Il remplace le portail d\'une école','pas le portail d\'une école'),
+ ('E-Doc : absence d\'OCR effacée','site/logiciels/e-doc/index.html','OCR','recherche','absence d\'OCR',True),
  # Application terrain d'Intervention (18/12/2026)
  ('Intervention : application terrain retirée','site/logiciels/intervention/index.html','<h3>Application terrain</h3>','<h3>Saisie mobile</h3>','application terrain hors ligne absente'),
  ('Intervention : FAQ revenue à « ni de mode hors ligne »','site/logiciels/intervention/index.html','sans rien installer.','sans rien installer, ni de mode hors ligne.','pas de mode hors ligne'),
