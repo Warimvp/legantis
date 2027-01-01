@@ -20,6 +20,7 @@ R='site/logiciels/rh/gestion-des-conges-maroc/index.html'
 A='site/logiciels/auto/ordre-de-reparation-garage/index.html'
 B='site/logiciels/intervention/bon-d-intervention/index.html'
 W='site/logiciels/btp/attachement-de-travaux-maroc/index.html'
+D='site/cahier-des-charges-site-web-application/index.html'
 C='site/shopify-woocommerce-ou-sur-mesure-maroc/index.html'
 T=[
  ('guide Auto : fiche sans lien','site/logiciels/auto/index.html','href="ordre-de-reparation-garage/"','href="../"','aucun lien vers son guide ordre-de-reparation-garage/',True),
@@ -40,6 +41,17 @@ T=[
  ('comparatif : prix d\'un tiers',C,'<p class="chapeau">','<p class="chapeau">Shopify coûte 29 dollars. ','montant écrit dans un comparatif'),
  ('comparatif : superlatif',C,'<p class="chapeau">','<p class="chapeau">Notre boutique est la meilleure. ','superlatif ou dénigrement'),
  ('comparatif : logo d\'un tiers',C,'<p class="chapeau">','<img src="../assets/partage.png" alt="Shopify"><p class="chapeau">','image dans un comparatif'),
+ ('cahier des charges : document introuvable',D,'href="exemple-cahier-des-charges-site-web.docx"','href="exemple.docx"','documents Word proposés',True),
+ ('cahier des charges : lien sans download',D,'.docx" download>','.docx">','documents Word proposés',True),
+ ('cahier des charges : source officielle retirée',D,'https://www.wipo.int/','https://example.org/','sans sources officielles datées',True),
+ ('cahier des charges : date de consultation retirée',D,'Sources, consultées le 01/01/2027','Sources','sans sources officielles datées'),
+ ('cahier des charges : exemples présentés comme réels',D,'Les deux entreprises sont fictives','Ces deux entreprises nous ont choisis','exemples non signalés comme fictifs'),
+ ('cahier des charges : renvoi au juriste retiré',D,"ne remplace pas l'avis d'un juriste",'suffit','sans renvoi au juriste'),
+ ('cahier des charges : montant',D,'<p class="chapeau">','<p class="chapeau">Comptez 9 000 DH. ','montant écrit dans le cahier des charges'),
+ ('cahier des charges : conformité promise',D,'<p class="chapeau">','<p class="chapeau">Modèle conforme à la loi. ','conformité non validée écrit dans le cahier'),
+ ('cahier des charges : JSON-LD FAQPage',D,'"@type": "Article"','"@type": "FAQPage"','JSON-LD du cahier des charges'),
+ ('cahier des charges : accueil sans lien','site/index.html','href="cahier-des-charges-site-web-application/"','href="prix-site-web-maroc/"','aucun lien vers le guide cahier-des-charges',True),
+ ('cahier des charges : prestation sans lien','site/application-mobile-casablanca/index.html','href="../cahier-des-charges-site-web-application/"','href="../prix-site-web-maroc/"','aucun lien vers le guide cahier-des-charges',True),
  ('guide sans lien vers sa fiche',S,'href="../"','href="../../"','pas de lien vers sa fiche ../',True),
  ('fiche sans lien vers son guide','site/logiciels/syndic/index.html','href="repartition-charges-copropriete/"','href="../"','aucun lien vers son guide repartition-charges-copropriete/',True),
  ('démo d\'un autre logiciel',I,'demo?logiciel=immobilier','demo?logiciel=syndic','lien de démonstration vers un autre logiciel',True),

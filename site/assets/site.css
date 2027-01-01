@@ -1028,6 +1028,7 @@ a.badge { text-decoration: none; transition: border-color .2s, color .2s; }
 #services .suite, #ressources .suite { gap: 12px; }
 #services .suite a, #ressources .suite a { gap: 6px; padding: 16px 20px 18px; }
 @media (min-width: 1024px) { #services .suite, #ressources .suite { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { #ressources .suite > li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }   /* carte seule sur la dernière ligne : toute la largeur */
 @media (max-width: 600px) { .service-cta { margin-left: 44px; } }
 
 /* ── Adaptations ───────────────────────────────────────────── */
@@ -1712,6 +1713,7 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 .atout :is(.fourchette, .fait) { font-weight: 700; font-size: 1.3rem; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.2; color: var(--encre); }
 .atout .nombre-sources { font: 500 0.75rem/1.45 var(--f-mono); letter-spacing: 0.03em; color: var(--gris); }
 .guide-source { max-width: var(--mesure); margin-block-start: clamp(32px, 4vw, 48px); padding-block-start: 16px; border-block-start: 1px solid var(--filet); font-size: 0.9rem; color: var(--gris); }
+.atouts + .guide-texte { margin-block-start: clamp(28px, 3vw, 40px); }   /* texte posé sous une rangée de cartes */
 :is(.guide-texte, .guide-source) + .service-cta { margin-inline-start: 0; }   /* sous un texte de page, pas sous la frise */
 .service-cta--duo { display: flex; flex-wrap: wrap; gap: 14px; }   /* deux boutons : écart égal côte à côte ou empilés */
 

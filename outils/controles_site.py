@@ -308,7 +308,7 @@ CTA_UNIQUES = ('barre-cta', 'menu-devis', 'pied-devis')
 PAGES_STAGE = ('stage-commercial-casablanca/',)
 # Logiciels Legantis (07/12/2026) : sur la page des logiciels, le bouton plein « Demander un accès » (classe acces) ouvre un e-mail de demande d'accès pilote, contrôlé plus bas (« Logiciels »).
 PAGES_LOGICIELS = ('logiciels/',)
-TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'etude-de-cas-joutia/': '?type=mobile', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel', 'shopify-woocommerce-ou-sur-mesure-maroc/': '?type=ecommerce', 'logiciels/': '?type=logiciel'}
+TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'etude-de-cas-joutia/': '?type=mobile', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel', 'shopify-woocommerce-ou-sur-mesure-maroc/': '?type=ecommerce', 'cahier-des-charges-site-web-application/': '', 'logiciels/': '?type=logiciel'}
 for u in gabarit:
     h = open(fichier(u), encoding='utf-8').read()
     rel = u[len(BASE):]
@@ -953,6 +953,26 @@ for rel, officiels in COMPARATIFS.items():
     if re.search(r'\d[\d ]*\s*(MAD|DH|dirhams?|dollars|€|\$)', t, re.I): echecs.append(f'{u}: montant écrit dans un comparatif')
     if re.search(r'\b(meilleure?s?|n° ?1|numéro un|leader|arnaque|dangereu(x|se)|dépassée?s?|le moins cher)\b', visible(corps), re.I): echecs.append(f'{u}: superlatif ou dénigrement dans un comparatif')
     if '<img' in corps: echecs.append(f'{u}: image dans un comparatif (jamais le logo d\'un tiers)')
+# Guide « cahier des charges » (01/01/2027) : à la racine, hors des guides de logiciel. Trois documents Word à côté de la page (outils/modeles_docx.py), exemples
+# dits fictifs, loi 09-08 et loi 2-00 citées avec leurs sources officielles datées, renvoi au juriste, aucun montant, lié depuis l'accueil et les prestations.
+CDC = 'cahier-des-charges-site-web-application/'
+if BASE + CDC not in pages: echecs.append(f'{BASE + CDC}: guide « cahier des charges » absent du sitemap')
+else:
+    u = BASE + CDC; h = sans_nav(open(fichier(u), encoding='utf-8').read()); t = visible(h); corps = h[h.find('<main'):h.find('</main>')]
+    docs = set(re.findall(r'<a [^>]*href="([^"/]+\.docx)"[^>]*\bdownload\b', h))
+    if docs != {'modele-cahier-des-charges.docx', 'exemple-cahier-des-charges-site-web.docx', 'exemple-cahier-des-charges-application-mobile.docx'}: echecs.append(f'{u}: documents Word proposés au téléchargement inattendus : {sorted(docs)}')
+    for x in docs:
+        if not os.path.exists(os.path.join(os.path.dirname(fichier(u)), x)): echecs.append(f'{u}: document {x} introuvable à côté de la page')
+    src = re.search(r'<p class="guide-source">(.*?)</p>', h, re.S); src = src.group(1) if src else ''
+    if not re.search(r'consultées? le \d{2}/\d{2}/\d{4}', src) or any(f'href="https://www.{o}/' not in src for o in ('cndp.ma', 'wipo.int')): echecs.append(f'{u}: cahier des charges sans sources officielles datées (CNDP, OMPI)')
+    if 'Les deux entreprises sont fictives' not in t: echecs.append(f'{u}: exemples non signalés comme fictifs')
+    if "ne remplace pas l'avis d'un juriste" not in t: echecs.append(f'{u}: cahier des charges sans renvoi au juriste')
+    for motif, raison in ((r'\d[\d ]*\s*(MAD|DH|dirhams?|€)', 'montant'), (r'\bconformes?\b|certifiée?s?', 'conformité non validée')):
+        if re.search(motif, visible(corps), re.I): echecs.append(f'{u}: {raison} écrit dans le cahier des charges')
+    types = [e.get('@type') for j in pages[u].jsonld for e in json.loads(j).get('@graph', [])]
+    if sorted(types) != ['Article', 'BreadcrumbList']: echecs.append(f'{u}: JSON-LD du cahier des charges = {types} (Article et BreadcrumbList attendus)')
+    for rel in ('', 'creation-site-web-casablanca/', 'application-mobile-casablanca/', 'application-web-maroc/', 'logiciel-sur-mesure-maroc/', 'prix-site-web-maroc/'):
+        if f'href="{"../" if rel else ""}{CDC}"' not in open(fichier(BASE + rel), encoding='utf-8').read(): echecs.append(f'{BASE + rel}: aucun lien vers le guide {CDC}')
 # Joutia est ouverte au public (web, App Store, Google Play) depuis novembre 2026 : aucune page ne doit la dire « en développement »
 # ni dire que nous n'avons « pas encore ouvert » de marketplace au public (contradiction relevée le 10/12/2026).
 for u, p in pages.items():

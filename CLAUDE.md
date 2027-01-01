@@ -20,6 +20,7 @@ Prix ou hypothèses de prix, prospects, stratégie commerciale, état réel des 
 - Avis clients : `/donner-mon-avis/` et `/en/leave-a-review/` (hors index, non reliées), Worker `POST /avis`, publication manuelle : `docs/avis-clients.md`.
 - Fiches Legantis Pro : `/logiciels/<application>/` (e-doc, rh, intervention, auto, btp, immobilier, syndic), liste `FICHES_PRO` de `controles_site.py`. Fonctions relevées dans le code de legantis-pro, limites écrites, aucun prix (lien vers `https://pro.legantis.net/tarifs`).
 - Guides métier des fiches : `/logiciels/<fiche>/<guide>/` (syndic, immobilier, rh ; liste `GUIDES_PRO` de `controles_site.py`, un guide par intention), sources officielles datées, modèle `.xlsx` gratuit à côté de la page, généré par `outils/modeles_xlsx.py` (`~/.local/bin/uv run --no-project --with openpyxl python outils/modeles_xlsx.py`), formules éprouvées par `outils/test_modeles_xlsx.py` (recalcul LibreOffice ; `SABOTAGE=1` doit échouer).
+- Guide « cahier des charges » : `/cahier-des-charges-site-web-application/`, trois documents Word (modèle, deux exemples d'entreprises fictives) générés par `outils/modeles_docx.py`, vérifiés par `outils/test_modeles_docx.py` (`SABOTAGE=1` : 12 défauts introduits, tous doivent être vus).
 - Legantis Sign : `/legantis-sign/`, logiciel pas encore ouvert. Cinq résultats de laboratoire enregistrés (documents fictifs), recopiés mot pour mot du vérificateur ; ni dépôt de fichier, ni offre, ni prix. `controles_site.py` refuse un agrément, une conformité ou une valeur juridique affirmés, et tout cachet qui ne découle pas de ses huit lignes (sabotages dans `sabotages_controles_sign.py`).
 - Étude de cas Joutia : `/etude-de-cas-joutia/`, produit interne, aucun chiffre d'utilisation. `controles_site.py` refuse sur toute page qui nomme Joutia : chiffre d'usage, « protection acheteurs », notifications push, « conçu par Legantis », App Store hors `/ma/` (sabotages dans `sabotages_controles_logiciels.py`).
 - Recrutement : `/stage-commercial-casablanca/` (offre de stage balisée `JobPosting`, candidature par e-mail, paragraphe `#candidatures` des mentions légales). Une offre expirée fait échouer `controles_site.py` : retirer la page ou repousser la date.
@@ -127,6 +128,10 @@ python3 outils/test_grille_pro.py
 
 ```bash
 ~/.local/bin/uv run --no-project --with openpyxl python outils/test_modeles_xlsx.py
+```
+
+```bash
+SABOTAGE=1 ~/.local/bin/uv run --no-project --with python-docx python outils/test_modeles_docx.py
 ```
 
 Sur le moteur de Safari : préfixer par `NAVIGATEUR=webkit TOUCHE_TAB=Alt+Tab`.

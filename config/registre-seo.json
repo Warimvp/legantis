@@ -34,6 +34,7 @@
   {"cle": "legantis-sign", "chemin": "/legantis-sign/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-sign"},
   {"cle": "partenaires-sous-traitance", "chemin": "/partenaires-sous-traitance/", "langue": "fr", "type": "service", "statut": "publiee", "indexation": "index", "grappe": "services"},
   {"cle": "prix-site-web-maroc", "chemin": "/prix-site-web-maroc/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "grappe": "services"},
+  {"cle": "cahier-des-charges-site-web-application", "chemin": "/cahier-des-charges-site-web-application/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "grappe": "services"},
   {"cle": "logiciel-sur-mesure-ou-standard", "chemin": "/logiciel-sur-mesure-ou-standard/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "grappe": "services"},
   {"cle": "shopify-woocommerce-ou-sur-mesure-maroc", "chemin": "/shopify-woocommerce-ou-sur-mesure-maroc/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "grappe": "services"},
   {"cle": "stage-commercial-casablanca", "chemin": "/stage-commercial-casablanca/", "langue": "fr", "type": "recrutement", "statut": "publiee", "indexation": "index"},
