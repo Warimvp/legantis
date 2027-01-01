@@ -230,6 +230,7 @@
           <div class="prestation-tete"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg></div>
           <h3>Marketplace multivendeurs</h3>
           <p>Plusieurs vendeurs, un seul site&nbsp;: inscription et validation des vendeurs, annonces ou catalogues, commissions, messages entre acheteur et vendeur, modération. C'est le projet le plus lourd&nbsp;: nous le découpons en versions successives.</p>
+          <a class="suivre" href="#marketplace">Ce qu'il faut décider d'abord <span aria-hidden="true">→</span></a>
           <ul class="etiquettes"><li>Vendeurs</li><li>Annonces</li><li>Commissions</li><li>Modération</li></ul>
         </li>
         <li class="prestation reveler">
@@ -261,10 +262,45 @@
     </div>
   </section>
 
-  <section class="section section--2" id="methode" aria-labelledby="methode-titre">
+  <section class="section section--2" id="marketplace" aria-labelledby="marketplace-titre">
     <div class="enveloppe">
       <div class="entete reveler">
-        <span class="surtitre"><span class="no">02</span> Méthode</span>
+        <span class="surtitre"><span class="no">02</span> Marketplace</span>
+        <h2 id="marketplace-titre">Créer une marketplace au&nbsp;Maroc&nbsp;: six décisions avant le&nbsp;développement.</h2>
+        <p class="intro">Une marketplace est un site où plusieurs vendeurs proposent leurs produits aux mêmes acheteurs. Le logiciel n'en est qu'une partie&nbsp;: ces six réponses fixent ce qu'il faut construire, et donc le devis.</p>
+      </div>
+      <div class="atouts atouts--2 reveler">
+        <div class="atout"><h3>Qui vend&nbsp;?</h3><p>Des particuliers, des commerçants ou des grossistes&nbsp;: l'inscription, les pièces demandées et la validation ne sont pas les mêmes. Décidez aussi qui contrôle une annonce, avant ou après sa publication.</p></div>
+        <div class="atout"><h3>De quoi vit la plateforme&nbsp;?</h3><p>Une commission sur chaque vente, un abonnement pour les vendeurs ou des annonces mises en avant. La commission est la plus lourde à construire&nbsp;: il faut suivre chaque vente jusqu'au bout, retours compris. Joutia, notre marketplace, n'en prend pas.</p></div>
+        <div class="atout"><h3>Qui encaisse l'argent&nbsp;?</h3><p>Le plus simple est que l'acheteur paie le vendeur, à la livraison ou en main propre. Si l'argent passe par la plateforme avant d'être reversé, faites vérifier le montage&nbsp;: la <a href="https://adala.justice.gov.ma/api/uploads/2024/03/15/loi%20relative%20aux%20etablissements%20de%20credit%20et%20organismes%20assimiles-1710514746601.pdf">loi 103-12</a> réserve les services de paiement aux établissements agréés (articles 16 et 18).</p></div>
+        <div class="atout"><h3>Qui livre, et qui reprend&nbsp;?</h3><p>Chaque vendeur expédie de son côté, ou la plateforme choisit un transporteur pour tous. Écrivez ce qui se passe quand le colis est refusé à la porte&nbsp;: qui paie le retour, et qui prévient le vendeur.</p></div>
+        <div class="atout"><h3>Que doit savoir l'acheteur&nbsp;?</h3><p>Pour une vente à distance d'un professionnel à un consommateur, la <a href="https://adala.justice.gov.ma/api/uploads/2024/03/01/protection%20de%20consommateur-1709283839988.pdf">loi 31-08</a> demande d'afficher l'identité du vendeur, le prix, la livraison et le droit de rétractation (articles 3 et 29), de sept jours en règle générale (article 36). La fiche de chaque vendeur doit donc contenir ces informations.</p></div>
+        <div class="atout"><h3>Comment attirer les premiers vendeurs&nbsp;?</h3><p>Une marketplace vide ne retient personne. Commencez par une ville ou une famille de produits, avec des vendeurs que vous connaissez déjà&nbsp;: la première version se construit pour eux.</p></div>
+      </div>
+
+      <div class="bloc">
+        <div class="bloc-tete reveler">
+          <span class="sous-titre">Par versions</span>
+          <h3>Ce que nous construisons, et dans quel ordre.</h3>
+        </div>
+        <div class="atouts reveler">
+          <div class="atout"><h4>Version 1&nbsp;: vendre</h4><p>Comptes acheteur et vendeur, annonces avec photos, recherche par catégorie et par ville, messages, commande payée à la livraison, et une administration pour valider ou retirer une annonce.</p></div>
+          <div class="atout"><h4>Version 2&nbsp;: organiser</h4><p>Suivi de la livraison, retours et litiges, avis après achat, tableau de bord du vendeur, commission calculée et relevé pour chaque vendeur.</p></div>
+          <div class="atout"><h4>Version 3&nbsp;: étendre</h4><p>Applications iPhone et Android, paiement par carte avec votre banque, mise en avant des annonces, liaison avec votre comptabilité.</p></div>
+        </div>
+      </div>
+      <p class="note">Ce découpage est un point de départ&nbsp;: le vôtre est écrit au cadrage. Pour voir des choix réels, lisez <a href="../etude-de-cas-joutia/">l'étude de cas de Joutia</a>, la marketplace que nous éditons. Textes de loi lus le 01/01/2027 sur le portail du ministère de la Justice&nbsp;; ce résumé ne remplace pas l'avis d'un juriste.</p>
+      <div class="service-cta">
+        <a class="bouton bouton--plein" href="../estimer-mon-projet/?type=ecommerce">Décrire ma marketplace <span class="fleche" aria-hidden="true">→</span></a>
+        <ul class="garanties" role="list"><li>Gratuit</li><li>Sans engagement</li><li>Réponse sous 48 h ouvrées</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="methode" aria-labelledby="methode-titre">
+    <div class="enveloppe">
+      <div class="entete reveler">
+        <span class="surtitre"><span class="no">03</span> Méthode</span>
         <h2 id="methode-titre">De votre catalogue à la boutique ouverte.</h2>
         <p class="intro">Nous commençons par vos produits, vos vendeurs et votre manière de livrer, puis nous construisons par versions que vous essayez.</p>
       </div>
@@ -282,10 +318,10 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="preuve-titre">
+  <section class="section section--2" aria-labelledby="preuve-titre">
     <div class="enveloppe">
       <div class="entete reveler">
-        <span class="surtitre"><span class="no">03</span> Ce que nous pouvons montrer</span>
+        <span class="surtitre"><span class="no">04</span> Ce que nous pouvons montrer</span>
         <h2 id="preuve-titre">Les briques d'une marketplace, déjà construites et testées.</h2>
         <p class="intro">Une marketplace réunit des comptes et des rôles, des commandes et des statuts, des disponibilités, deux langues. Voici où chacune de ces briques existe déjà, et de quelle nature est la preuve&nbsp;: produit que nous éditons, ou démonstration fictive. Aucune n'est une référence client.</p>
       </div>
@@ -296,19 +332,21 @@
         <div class="atout"><h4>Réservation et disponibilités</h4><p><b>Institut Naïa, démonstration fictive</b>, et <b>Atlasya, produit que nous éditons</b> (application iPhone et Android de réservation de rendez-vous). Choix d'un créneau, d'une personne, confirmation. <a class="suivre" href="../realisations/demos/reservation/">Essayer la démonstration <span aria-hidden="true">→</span></a></p></div>
         <div class="atout"><h4>Français et arabe de droite à gauche</h4><p><b>Ostad et Rihla, produits que nous éditons.</b> Mise en page, icônes de direction et polices adaptées à l'arabe, pas une simple traduction des textes. <a class="suivre" href="../etude-de-cas-rihla/">Lire l'étude de cas <span aria-hidden="true">→</span></a></p></div>
       </div>
-      <p class="note">Notre propre marketplace de seconde main, <b>Joutia</b>, est en ligne sur le web, l'App Store et Google Play&nbsp;: annonces, messagerie, offres et paiement à la livraison, en français et en arabe. Nous n'affichons aucun chiffre d'usage. <a class="suivre" href="https://joutia.app">Ouvrir Joutia <span aria-hidden="true">→</span></a> Prestations pour des clients&nbsp;: aucune à ce jour. <a class="suivre" href="../realisations/">Toutes nos réalisations et leur nature <span aria-hidden="true">→</span></a></p>
+      <p class="note">Notre propre marketplace de seconde main, <b>Joutia</b>, est en ligne sur le web, l'App Store et Google Play&nbsp;: annonces, messagerie, offres et paiement à la livraison, en français et en arabe. Nous n'affichons aucun chiffre d'usage. <a class="suivre" href="https://joutia.app">Ouvrir Joutia <span aria-hidden="true">→</span></a> <a class="suivre" href="../etude-de-cas-joutia/">Lire l'étude de cas <span aria-hidden="true">→</span></a> Prestations pour des clients&nbsp;: aucune à ce jour. <a class="suivre" href="../realisations/">Toutes nos réalisations et leur nature <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
-  <section class="section section--2" aria-labelledby="faq-titre">
+  <section class="section" aria-labelledby="faq-titre">
     <div class="enveloppe">
       <div class="entete reveler">
-        <span class="surtitre"><span class="no">04</span> Questions fréquentes</span>
+        <span class="surtitre"><span class="no">05</span> Questions fréquentes</span>
         <h2 id="faq-titre">Boutique et marketplace : vos questions, nos réponses.</h2>
       </div>
       <div class="atouts atouts--2 reveler">
         <div class="atout"><h3>Boutique sur mesure ou solution du marché&nbsp;: que choisir&nbsp;?</h3><p>Une solution du marché (Shopify, WooCommerce) convient pour démarrer vite avec un catalogue simple. Le sur-mesure se justifie quand vos règles sont particulières (vendeurs multiples, commissions, paiement à la livraison suivi, intégration avec votre gestion). Nous vous le disons honnêtement au cadrage, y compris quand une solution du marché suffit. Le détail, paiement compris, est dans notre guide <a href="../shopify-woocommerce-ou-sur-mesure-maroc/">Shopify, WooCommerce ou sur mesure</a>.</p></div>
         <div class="atout"><h3>Par où commencer pour créer une boutique en ligne au Maroc&nbsp;?</h3><p>Par trois décisions&nbsp;: les produits que vous vendez en premier, la façon d'être payé (à la livraison, par virement ou par carte) et qui livre. Avec ces réponses, nous écrivons un devis précis, et la boutique peut ouvrir avec un petit catalogue.</p></div><div class="atout"><h3>Pouvez-vous construire une marketplace&nbsp;?</h3><p>Oui, c'est un projet que nous savons structurer, mais il est lourd&nbsp;: vendeurs, annonces, commissions, litiges, modération. Nous le livrons par versions. Nous en éditons une&nbsp;: Joutia, notre marketplace de seconde main, ouverte au public sur le web, l'App Store et Google Play. Aucune marketplace livrée à un client à ce jour.</p></div>
+        <div class="atout"><h3>Faut-il une application mobile dès le départ&nbsp;?</h3><p>Pas forcément. Un site pensé pour le téléphone suffit pour vérifier que vendeurs et acheteurs viennent. L'application se justifie ensuite, quand les mêmes personnes reviennent souvent.</p></div>
+        <div class="atout"><h3>Peut-on commencer sans développement sur mesure&nbsp;?</h3><p>Oui. Des extensions ajoutent plusieurs vendeurs à une boutique WooCommerce, par exemple <a href="https://wordpress.org/plugins/dokan-lite/">Dokan</a>, que nous ne vendons pas. C'est une bonne façon d'essayer l'idée. Le sur-mesure vient quand vos règles de commission, de livraison ou de validation n'y entrent plus.</p></div>
         <div class="atout"><h3>Comment se passe le paiement&nbsp;?</h3><p>Paiement à la livraison ou en main propre dès la première version. Le paiement par carte demande une banque, une passerelle et des délais de contractualisation&nbsp;: nous le cadrons avec vous et nous l'ajoutons dans une version suivante.</p></div>
         <div class="atout"><h3>Combien coûte une boutique en ligne&nbsp;?</h3><p>Cela dépend du nombre de produits, des rôles, du paiement, de la livraison et des langues. Nous ne publions pas de prix unique&nbsp;: vous recevez gratuitement un devis détaillé, avec le prix et le délai, par écrit.</p></div>
         <div class="atout"><h3>Mon site sera-t-il en français et en arabe&nbsp;?</h3><p>Oui&nbsp;: interface en français, en arabe de droite à gauche, ou dans les deux langues. Les textes de vos produits restent à vos soins, ou en option.</p></div>

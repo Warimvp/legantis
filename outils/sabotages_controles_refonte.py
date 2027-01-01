@@ -8,7 +8,7 @@ CAS = [
   ('FAQ : inscription au compte sur invitation', LOG, lambda t: t.replace('Oui pour le compte Legantis&nbsp;: il est gratuit,', "Pendant la phase pilote, l'inscription au compte se fait sur invitation. Le compte est", 1)),
   ('lien d\'inscription au compte retiré', LOG, lambda t: t.replace('https://compte.legantis.net/inscription', 'https://compte.legantis.net/')),
   ('Comptabilité sans accès pilote', LOG, lambda t: t.replace('accès pilote', 'accès libre').replace('sur invitation', 'librement')),
-  ('avertissement Stock/Comptabilité du portail retiré', LOG, lambda t: t.replace("n'ouvre pas encore leur accès", 'ouvre leur accès', 1)),
+  ('avertissement Stock/Comptabilité du portail retiré', LOG, lambda t: t.replace('ne font pas partie des abonnements Legantis Pro', 'font partie des abonnements Legantis Pro')),
   ('SoftwareApplication sans offre remis', LOG, lambda t: t.replace('"@type": "Brand",\n      "@id": "https://legantis.net/logiciels/#comptabilite"', '"@type": "SoftwareApplication",\n      "@id": "https://legantis.net/logiciels/#comptabilite"', 1)),
   ('Joutia redevenue « en développement »', 'site/e-commerce-marketplace-maroc/index.html', lambda t: t.replace("Nous en éditons une&nbsp;: Joutia, notre marketplace de seconde main, ouverte au public sur le web, l'App Store et Google Play.", "Nous n'en avons pas encore ouvert une au public&nbsp;: notre marketplace de seconde main est en développement.", 1)),
 ]

@@ -996,6 +996,21 @@ else:
     if sorted(types) != ['Article', 'BreadcrumbList']: echecs.append(f'{u}: JSON-LD du cahier des charges = {types} (Article et BreadcrumbList attendus)')
     for rel in ('', 'creation-site-web-casablanca/', 'application-mobile-casablanca/', 'application-web-maroc/', 'logiciel-sur-mesure-maroc/', 'prix-site-web-maroc/'):
         if f'href="{"../" if rel else ""}{CDC}"' not in open(fichier(BASE + rel), encoding='utf-8').read(): echecs.append(f'{BASE + rel}: aucun lien vers le guide {CDC}')
+# Section « Créer une marketplace » (01/01/2027) : deux lois citées avec leur lien officiel et une date, renvoi au juriste, étude Joutia reliée,
+# aveu « aucune marketplace livrée à un client », aucun paiement par carte présenté comme déjà fait, liens entrants depuis l'étude et le guide.
+_h = open(fichier(BASE + 'e-commerce-marketplace-maroc/'), encoding='utf-8').read(); _u = 'e-commerce-marketplace-maroc/'
+_m = re.search(r'<section [^>]*id="marketplace".*?</section>', _h, re.S)
+if not _m: echecs.append(f'{_u}: section #marketplace absente')
+else:
+    _s, _t = _m[0], visible(_m[0])
+    for _loi in ('31-08', '103-12'):
+        if not re.search(r'<a href="https://adala\.justice\.gov\.ma/[^"]+">loi ' + _loi + '</a>', _s): echecs.append(f'{_u}: loi {_loi} citée sans lien officiel')
+    if not re.search(r'lus le \d{2}/\d{2}/20\d{2}', _t) or "ne remplace pas l'avis d'un juriste" not in _t: echecs.append(f'{_u}: textes de loi sans date de lecture ou sans renvoi au juriste')
+    if 'href="../etude-de-cas-joutia/"' not in _s: echecs.append(f'{_u}: section marketplace sans lien vers l\'étude Joutia')
+    if re.search(r'\d[\d\s.,]*\s*(DH|MAD|dirhams|€|%)', _t): echecs.append(f'{_u}: montant ou taux écrit dans la section marketplace')
+if 'Aucune marketplace livrée à un client à ce jour' not in visible(_h): echecs.append(f'{_u}: mention « aucune marketplace livrée à un client » absente (à revoir seulement avec une vraie référence)')
+for _p in ('etude-de-cas-joutia/', 'shopify-woocommerce-ou-sur-mesure-maroc/'):
+    if 'e-commerce-marketplace-maroc/#marketplace"' not in open(fichier(BASE + _p), encoding='utf-8').read(): echecs.append(f'{_p}: aucun lien vers la section marketplace')
 # Joutia est ouverte au public (web, App Store, Google Play) depuis novembre 2026 : aucune page ne doit la dire « en développement »
 # ni dire que nous n'avons « pas encore ouvert » de marketplace au public (contradiction relevée le 10/12/2026).
 for u, p in pages.items():
