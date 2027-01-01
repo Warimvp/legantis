@@ -881,7 +881,7 @@ for lg, sans_paie in (('en', 'No payroll'), ('ar', 'دون حساب الأجور
 # démonstration et essai de SON logiciel (aucune autre démo), lien de téléchargement vers un .xlsx qui existe à côté de la page, JSON-LD Article +
 # fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
 # montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
-GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc', 'auto': 'ordre-de-reparation-garage', 'intervention': 'bon-d-intervention'}
+GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc', 'auto': 'ordre-de-reparation-garage', 'intervention': 'bon-d-intervention', 'btp': 'attachement-de-travaux-maroc'}
 # TTC des abonnements (17/12/2026) : chaque carte d'abonnement porte le montant TTC mensuel et annuel de config/commercial.json, recopié de l'API de
 # Legantis Pro (champ cards, 5aff4ff) et comparé à elle par outils/grille_pro.py. Le site n'en calcule aucun : la carte affiche la chaîne de la config.
 def _ttc(c):

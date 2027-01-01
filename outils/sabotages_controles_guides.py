@@ -19,6 +19,7 @@ I='site/logiciels/immobilier/quittance-de-loyer-maroc/index.html'
 R='site/logiciels/rh/gestion-des-conges-maroc/index.html'
 A='site/logiciels/auto/ordre-de-reparation-garage/index.html'
 B='site/logiciels/intervention/bon-d-intervention/index.html'
+W='site/logiciels/btp/attachement-de-travaux-maroc/index.html'
 C='site/shopify-woocommerce-ou-sur-mesure-maroc/index.html'
 T=[
  ('guide Auto : fiche sans lien','site/logiciels/auto/index.html','href="ordre-de-reparation-garage/"','href="../"','aucun lien vers son guide ordre-de-reparation-garage/',True),
@@ -28,6 +29,10 @@ T=[
  ('guide Intervention : modèle introuvable',B,'href="modele-bon-d-intervention.xlsx"','href="modele.xlsx"','modèle modele.xlsx introuvable',True),
  ('guide Intervention : démo d\'un autre logiciel',B,'demo?logiciel=intervention','demo?logiciel=auto','lien de démonstration vers un autre logiciel',True),
  ('accueil sans le guide Intervention','site/index.html','href="logiciels/intervention/bon-d-intervention/"','href="logiciels/intervention/"','section Ressources sans lien vers le guide logiciels/intervention/',True),
+ ('guide BTP : fiche sans lien','site/logiciels/btp/index.html','href="attachement-de-travaux-maroc/"','href="../"','aucun lien vers son guide attachement-de-travaux-maroc/',True),
+ ('guide BTP : modèle introuvable',W,'href="modele-attachement-de-travaux.xlsx"','href="modele.xlsx"','modèle modele.xlsx introuvable',True),
+ ('guide BTP : démo d\'un autre logiciel',W,'demo?logiciel=btp','demo?logiciel=auto','lien de démonstration vers un autre logiciel',True),
+ ('accueil sans le guide BTP','site/index.html','href="logiciels/btp/attachement-de-travaux-maroc/"','href="logiciels/btp/"','section Ressources sans lien vers le guide logiciels/btp/',True),
  ('comparatif : sources sans date',C,'consultées le 01/01/2027','consultées récemment','comparatif sans sources officielles datées',True),
  ('comparatif : source officielle retirée',C,'https://help.shopify.com/','https://exemple.org/','comparatif sans sources officielles datées',True),
  ('comparatif : marques non attribuées',C,'sans lien avec Legantis','citées ici','comparatif sans la mention des marques',True),

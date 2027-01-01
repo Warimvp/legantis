@@ -488,12 +488,114 @@ def intervention(chemin):
     wb.save(chemin)
 
 
+# ── BTP : attachement de travaux (métré du mois, quantités cumulées, délais de l'article 61 du CCAG-T) ────────────────────────
+def btp(chemin):
+    wb = Workbook()
+    mode_emploi(wb, 'Attachement de travaux', [
+        '1. Feuille « Marché » : le marché, la période, votre taux de TVA (case vide au départ) et les dates de remise. Les deux délais proposés, 30 et 15 jours, sont ceux des marchés publics de travaux ; dans un marché privé, écrivez ceux de votre contrat.',
+        '2. Feuille « Attachement » : recopiez le bordereau (numéro, désignation, unité, quantité du marché, prix unitaire) et les quantités déjà attachées les mois précédents. Écrivez les numéros de prix exactement de la même façon partout.',
+        '3. Feuille « Métré » : une ligne par mesure prise sur le chantier. La quantité se calcule (nombre × longueur × largeur × hauteur) ; une case vide ne compte pas. Pour déduire une ouverture, écrivez un nombre négatif.',
+        '4. Un ouvrage sera caché ensuite (fouille, ferraillage, canalisation) ? Choisissez « Oui » et écrivez avec qui le relevé a été fait. Sans cela, le classeur vous le rappelle.',
+        '5. La quantité du mois, le cumul et les montants se calculent dans « Attachement ». Imprimez la feuille, signez, remettez-la contre accusé de réception et écrivez la date dans « Marché ».',
+        '6. Le mois suivant : enregistrez une copie du classeur, recopiez la colonne « Cumul » dans « Antérieure » (coller les valeurs), puis videz le métré.',
+        'Les valeurs déjà saisies sont un exemple fictif, prix compris : remplacez-les par les vôtres. Le classeur ne calcule ni révision des prix, ni retenue de garantie, ni avance : elles relèvent du décompte et de votre marché.',
+    ], ['Source (consultée le 01/01/2027) : cahier des clauses administratives générales applicables aux marchés de travaux (CCAG-T), décret n° 2-14-394 du 13 mai 2016, article 61, version arabe publiée par le ministère de la Justice (adala.justice.gov.ma).',
+        'Guide : https://legantis.net/logiciels/btp/attachement-de-travaux-maroc/'])
+    alerte = Font(name='Arial', size=10, bold=True, color='A4161A'); gras = Font(name='Arial', size=10, bold=True, color=ENCRE)
+    m = wb.create_sheet('Marché')
+    m.column_dimensions['A'].width = 54; m.column_dimensions['B'].width = 36; m.column_dimensions['C'].width = 70
+    m['A1'] = 'Le marché et les délais'; m['A1'].font = TITRE
+    for r, lib, val, fmt, aide in [(3, 'Marché n°', '01/2027 (exemple)', '@', None), (4, 'Objet', 'Construction d\'un bâtiment (exemple)', None, None), (5, 'Maître d\'ouvrage', 'Maître d\'ouvrage exemple', None, None),
+                                   (6, 'Maître d\'œuvre', 'Maître d\'œuvre exemple', None, None), (7, 'Entreprise', 'Entreprise exemple', None, None), (8, 'Attachement n°', 3, '0', None),
+                                   (9, 'Travaux exécutés jusqu\'au', datetime.date(2027, 1, 31), DATE, None), (10, 'Taux de TVA', None, '0%', 'À saisir : aucun taux n\'est proposé d\'office. 0 si vous ne facturez pas de TVA.'),
+                                   (12, 'Date du jour', datetime.date(2027, 2, 20), DATE, 'À mettre à jour, ou écrivez =AUJOURDHUI()'), (13, 'Délai du maître d\'ouvrage pour répondre (jours)', 30, '0', 'Marché public : 30 jours au plus (CCAG-T, article 61). Marché privé : le délai de votre contrat.'),
+                                   (14, 'Délai de l\'entreprise après rectification (jours)', 15, '0', 'Marché public : 15 jours (CCAG-T, article 61). Marché privé : le délai de votre contrat.'),
+                                   (16, 'Remis contre accusé de réception le', datetime.date(2027, 2, 1), DATE, None), (17, 'Accord ou rectification reçu le', None, DATE, 'Vide tant que vous n\'avez rien reçu.'),
+                                   (18, 'Le retour contient-il des rectifications ?', None, None, None), (19, 'Votre réponse aux rectifications, envoyée le', None, DATE, 'Marché public : le délai de 30 jours se compte de la remise ou, le cas échéant, de la présentation des attachements rectifiés.')]:
+        m.cell(row=r, column=1, value=lib).font = NORMAL
+        case(m, f'B{r}', val, saisie=True, fmt=fmt); m[f'B{r}'].alignment = Alignment(horizontal='left', wrap_text=True)
+        if aide: m.cell(row=r, column=3, value=aide).font = NOTE
+    m['A21'] = 'Réponse du maître d\'ouvrage attendue au plus tard le'; case(m, 'B21', '=IF(B16="","",B16+B13)', fmt=DATE, gras=True)
+    m['A22'] = 'Votre réponse à envoyer au plus tard le'; case(m, 'B22', '=IF(OR(B17="",B18<>"Oui"),"",B17+B14)', fmt=DATE, gras=True)
+    m['A23'] = 'Où en est l\'attachement'
+    case(m, 'B23', '=IF(B16="","À remettre",IF(B17="",IF(B12>B21,"Délai du maître d\'ouvrage passé","En attente de réponse"),IF(B18<>"Oui","Accepté",IF(B19<>"","Réponse envoyée",IF(B12>B22,"Votre délai de réponse est passé","Réponse à envoyer")))))', gras=True)
+    for r in (21, 22, 23): m[f'A{r}'].font = gras; m[f'B{r}'].alignment = Alignment(horizontal='left')
+    m['A25'] = '=IF(B10="","À FAIRE : saisissez votre taux de TVA (case B10), 0 si vous n\'en facturez pas.","")'; m['A25'].font = alerte
+    d = DataValidation(type='list', formula1='"Oui,Non"', allow_blank=True); m.add_data_validation(d); d.add('B18')
+    a = wb.create_sheet('Attachement')
+    for col, l in zip('ABCDEFGHIJK', (9, 36, 8, 11, 12, 12, 12, 12, 9, 15, 15)): a.column_dimensions[col].width = l
+    def titre(r, t):
+        a.cell(row=r, column=1, value=t)
+        for k in range(1, 12): a.cell(row=r, column=k).fill, a.cell(row=r, column=k).font = FOND_ENTETE, ENTETE
+    def colonnes(r, noms):
+        for i, t in enumerate(noms, start=1):
+            c = a.cell(row=r, column=i, value=t); c.font = gras; c.border = CADRE; c.alignment = Alignment(wrap_text=True, vertical='center')
+        a.row_dimensions[r].height = 28
+    a['A1'] = '="ATTACHEMENT DE TRAVAUX N° "&Marché!B8'; a['A1'].font = TITRE
+    a['A2'] = '="Marché "&Marché!B3&" · "&Marché!B4'; a['A3'] = '="Entreprise : "&Marché!B7&" · Maître d\'ouvrage : "&Marché!B5&" · Travaux exécutés jusqu\'au "&TEXT(DAY(Marché!B9),"00")&"/"&TEXT(MONTH(Marché!B9),"00")&"/"&YEAR(Marché!B9)'
+    a['A2'].font = NORMAL; a['A3'].font = NOTE
+    titre(5, '1. Travaux terminés')
+    colonnes(6, ['N° prix', 'Désignation', 'Unité', 'Quantité du marché', 'Prix unitaire HT', 'Antérieure', 'Du mois', 'Cumul', '% fait', 'Montant du mois HT', 'Montant cumulé HT'])
+    ex = [('1.1', 'Fouilles en rigoles', 'm³', 120, 60, 90), ('1.2', 'Béton de propreté', 'm³', 10, 900, 6), ('1.10', 'Béton armé pour semelles', 'm³', 40, 1800, 12), ('2.1', 'Maçonnerie', 'm²', 300, 110, 0)]
+    for r in range(7, 27):
+        v = ex[r - 7] if r - 7 < len(ex) else (None,) * 6
+        for col, val, fmt in zip('ABCDEF', v, ('@', None, None, '#,##0.00', '#,##0.00', '#,##0.000')): case(a, f'{col}{r}', val, saisie=True, fmt=fmt)
+        case(a, f'G{r}', f'=IF(A{r}="","",SUMPRODUCT((Métré!$B$5:$B$304=A{r})*1,Métré!$H$5:$H$304))', fmt='#,##0.000')
+        case(a, f'H{r}', f'=IF(A{r}="","",N(F{r})+G{r})', fmt='#,##0.000')
+        case(a, f'I{r}', f'=IF(OR(A{r}="",N(D{r})=0),"",H{r}/D{r})', fmt='0%')
+        case(a, f'J{r}', f'=IF(A{r}="","",ROUND(G{r}*E{r},2))', fmt='#,##0.00'); case(a, f'K{r}', f'=IF(A{r}="","",ROUND(H{r}*E{r},2))', fmt='#,##0.00')
+    for r, lib, fj, fk in ((27, 'Total HT', '=SUM(J7:J26)', '=SUM(K7:K26)'), (28, 'TVA', *(f'=IF(Marché!$B$10="","Taux à saisir",ROUND({c}27*Marché!$B$10,2))' for c in 'JK')), (29, 'Total TTC', *(f'=IF(Marché!$B$10="","Taux à saisir",{c}27+{c}28)' for c in 'JK'))):
+        a[f'I{r}'] = lib; a[f'I{r}'].font = Font(name='Arial', size=10, color=ENCRE, bold=r != 28); a[f'I{r}'].alignment = Alignment(horizontal='right')
+        case(a, f'J{r}', fj, fmt='#,##0.00', gras=r != 28); case(a, f'K{r}', fk, fmt='#,##0.00', gras=r != 28)
+    a['A30'] = '=IF(COUNTIF(Métré!L5:L304,"Prix absent*")>0,"À VÉRIFIER : une mesure porte un numéro de prix absent du bordereau.",IF(COUNTIF(Métré!L5:L304,"Relevé*")>0,"À FAIRE : un ouvrage caché n\'a pas de relevé à deux.",IF(SUMPRODUCT((A7:A26<>"")*(MATCH(A7:A26&"",A7:A26&"",0)<>ROW(A7:A26)-6))>0,"À VÉRIFIER : un numéro de prix figure deux fois dans le bordereau.",IF(COUNTIF(I7:I26,">1")>0,"À VÉRIFIER : une quantité cumulée dépasse celle du marché.",""))))'
+    a['A30'].font = alerte
+    a.conditional_formatting.add('I7:I26', FormulaRule(formula=['AND(ISNUMBER(I7),I7>1)'], fill=ROUGE))
+    def bloc(r0, t, noms, exemple, n):
+        titre(r0, t); colonnes(r0 + 1, noms)
+        a.merge_cells(f'E{r0 + 1}:K{r0 + 1}')
+        for r in range(r0 + 2, r0 + 2 + n):
+            v = exemple if r == r0 + 2 else (None,) * 5
+            for col, val, fmt in zip('ABCDE', v, ('@', None, None, '#,##0.00', None)): case(a, f'{col}{r}', val, saisie=True, fmt=fmt)
+            for col in 'FGHIJK': case(a, f'{col}{r}', saisie=True)
+            a.merge_cells(f'E{r}:K{r}')
+    bloc(32, '2. Travaux non terminés', ['N° prix', 'Désignation', 'Unité', 'Quantité', 'État constaté'], ('2.1', 'Maçonnerie, façade sud', 'm²', 15, 'Montée à mi-hauteur'), 4)
+    bloc(39, '3. Approvisionnements sur le chantier', ['N° prix', 'Désignation', 'Unité', 'Quantité', 'Bon de livraison, lieu de stockage'], ('1.10', 'Acier HA 12', 'kg', 800, 'BL exemple, zone de stockage est'), 4)
+    titre(46, 'Signatures')
+    for col, fin, t in (('A', 'B', 'L\'entreprise'), ('C', 'F', 'Le maître d\'œuvre'), ('G', 'K', 'L\'agent chargé du suivi, pour le maître d\'ouvrage')):
+        a[f'{col}47'] = t; a[f'{col}47'].font = NORMAL
+        for k in range(ord(col), ord(fin) + 1): case(a, f'{chr(k)}48', saisie=True)
+        a.merge_cells(f'{col}47:{fin}47'); a.merge_cells(f'{col}48:{fin}48')
+    a.row_dimensions[48].height = 48
+    a.print_area = 'A1:K48'; a.page_setup.orientation = 'portrait'; a.page_setup.paperSize = 9; a.page_setup.fitToWidth = 1; a.page_setup.fitToHeight = 1; a.sheet_properties.pageSetUpPr.fitToPage = True
+    a.page_margins.left = a.page_margins.right = 0.4; a.page_margins.top = a.page_margins.bottom = 0.4
+    t = wb.create_sheet('Métré')
+    t['A1'] = 'Métré du mois'; t['A1'].font = TITRE
+    t['A2'] = 'Une ligne par mesure. Nombre négatif pour déduire. Le numéro de prix s\'écrit comme dans le bordereau.'; t['A2'].font = NOTE
+    entete(t, 4, ['Date', 'N° prix', 'Endroit', 'Nombre', 'Longueur', 'Largeur', 'Hauteur', 'Quantité', 'Sera caché ?', 'Relevé fait avec', 'Photos', 'À vérifier'], [13, 9, 32, 10, 11, 10, 10, 12, 10, 34, 14, 30])
+    J = datetime.date
+    exm = [(J(2027, 1, 12), '1.1', 'File A', 2, 12, 0.6, 1, 'Oui', 'Agent de suivi et maître d\'œuvre', '1 à 4'), (J(2027, 1, 14), '1.2', 'File A', 2, 12, 0.6, 0.1, 'Oui', 'Agent de suivi et maître d\'œuvre', '5'),
+           (J(2027, 1, 20), '1.10', 'Semelles S1 à S6', 6, 1.2, 1.2, 0.4, 'Oui', 'Agent de suivi et maître d\'œuvre', '6 à 11'), (J(2027, 1, 28), '2.1', 'Façade nord', 1, 12, None, 3, 'Non', None, None), (J(2027, 1, 28), '2.1', 'Façade nord, fenêtres à déduire', -2, 1.2, None, 1.5, 'Non', None, None)]
+    for r in range(5, 305):
+        v = exm[r - 5] if r - 5 < len(exm) else (None,) * 10
+        for col, val, fmt in zip('ABCDEFGIJK', v, (DATE, '@', None, '0.00', '0.00', '0.00', '0.00', None, None, '@')): case(t, f'{col}{r}', val, saisie=True, fmt=fmt)
+        case(t, f'H{r}', f'=IF(D{r}="","",ROUND(D{r}*IF(E{r}="",1,E{r})*IF(F{r}="",1,F{r})*IF(G{r}="",1,G{r}),3))', fmt='#,##0.000')
+        case(t, f'L{r}', f'=IF(D{r}="","",IF(SUMPRODUCT((Attachement!$A$7:$A$26=B{r})*(B{r}<>""))=0,"Prix absent du bordereau",IF(AND(I{r}="Oui",J{r}=""),"Relevé à deux à faire","")))')
+    d = DataValidation(type='list', formula1='"Oui,Non"', allow_blank=True); t.add_data_validation(d); d.add('I5:I304')
+    t.conditional_formatting.add('L5:L304', FormulaRule(formula=['L5<>""'], fill=ROUGE))
+    t.auto_filter.ref = 'A4:L304'
+    w = wb["Mode d'emploi"]; w.page_setup.paperSize = 9; w.page_setup.orientation = 'landscape'; w.page_setup.fitToWidth = 1; w.page_setup.fitToHeight = 0; w.sheet_properties.pageSetUpPr.fitToPage = True
+    for f in (m, t): f.page_setup.orientation = 'landscape'; f.page_setup.paperSize = 9; f.page_setup.fitToWidth = 1; f.page_setup.fitToHeight = 0; f.sheet_properties.pageSetUpPr.fitToPage = True
+    wb.properties.creator = 'Legantis'; wb.properties.lastModifiedBy = 'Legantis'
+    wb.save(chemin)
+
+
 MODELES = {
     ('logiciels', 'syndic', 'repartition-charges-copropriete', 'modele-repartition-charges-copropriete.xlsx'): syndic,
     ('logiciels', 'immobilier', 'quittance-de-loyer-maroc', 'modele-suivi-loyers-quittance.xlsx'): immobilier,
     ('logiciels', 'rh', 'gestion-des-conges-maroc', 'modele-suivi-conges.xlsx'): rh,
     ('logiciels', 'auto', 'ordre-de-reparation-garage', 'modele-ordre-de-reparation.xlsx'): auto,
     ('logiciels', 'intervention', 'bon-d-intervention', 'modele-bon-d-intervention.xlsx'): intervention,
+    ('logiciels', 'btp', 'attachement-de-travaux-maroc', 'modele-attachement-de-travaux.xlsx'): btp,
 }
 if __name__ == '__main__':
     for parties, fabrique in MODELES.items():

@@ -177,6 +177,42 @@ if wb:
     egal('intervention TTC à taux zéro', wb['Bon']['E37'].value, 650)
     egal('intervention ligne sans choix signalée', (wb['Bon']['A38'].value or '').startswith('À FAIRE'), True)
 
+# BTP : 1.1 = 2 × 12 × 0,6 × 1 = 14,4 ; 1.10 = 6 × 1,2 × 1,2 × 0,4 = 3,456 (ne doit pas se confondre avec 1.1) ; 2.1 = 36 − 3,6 = 32,4. Remis le 01/02, réponse à 30 jours.
+f = os.path.join(SITE, 'btp', 'attachement-de-travaux-maroc', 'modele-attachement-de-travaux.xlsx')
+J = datetime.date
+def etat(wb): return wb['Marché']['B23'].value
+def alerte_btp(wb): return (wb['Attachement']['A30'].value or '')
+s = {('Marché', 'B12'): J(2027, 3, 3)}
+if SABOTAGE: s[('Attachement', 'G7')] = '=SUMPRODUCT((LEFT(Métré!$B$5:$B$304,3)=A7)*1,Métré!$H$5:$H$304)'; s[('Marché', 'B21')] = '=B16+15'
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('btp (taux vide)', wb); a = wb['Attachement']
+    for ref, v in (('G7', 14.4), ('G8', 1.44), ('G9', 3.456), ('G10', 32.4), ('H7', 104.4), ('H9', 15.456), ('J27', 11944.80), ('K27', 44344.80), ('J28', 'Taux à saisir'), ('J29', 'Taux à saisir')): egal(f'btp {ref}', a[ref].value, v)
+    egal('btp pourcentage', round(a['I7'].value, 4), 0.87)
+    egal('btp aucune alerte', alerte_btp(wb), '')
+    egal('btp rappel du taux', (wb['Marché']['A25'].value or '').startswith('À FAIRE'), True)
+    egal('btp date limite du maître d\'ouvrage', str(wb['Marché']['B21'].value)[:10], '2027-03-03')
+    egal('btp dernier jour du délai', etat(wb), 'En attente de réponse')
+wb = recalcule(f, {('Marché', 'B10'): 0.2, ('Marché', 'B12'): J(2027, 3, 4), ('Métré', 'J7'): None, ('Métré', 'J5'): ''})
+if wb:
+    sans_erreur('btp', wb)
+    egal('btp TVA', wb['Attachement']['J28'].value, 2388.96); egal('btp TTC du mois', wb['Attachement']['J29'].value, 14333.76); egal('btp TTC cumulé', wb['Attachement']['K29'].value, 53213.76)
+    egal('btp délai du maître d\'ouvrage passé', etat(wb), 'Délai du maître d\'ouvrage passé')
+    egal('btp ouvrage caché sans relevé', wb['Métré']['L5'].value, 'Relevé à deux à faire'); egal('btp alerte ouvrage caché', 'ouvrage caché' in alerte_btp(wb), True)
+wb = recalcule(f, {('Marché', 'B10'): 0, ('Marché', 'B12'): J(2027, 2, 26), ('Marché', 'B17'): J(2027, 2, 10), ('Marché', 'B18'): 'Oui', ('Attachement', 'F10'): 290})
+if wb:
+    egal('btp TTC à taux zéro', wb['Attachement']['J29'].value, 11944.80)
+    egal('btp date limite de l\'entreprise', str(wb['Marché']['B22'].value)[:10], '2027-02-25'); egal('btp délai de l\'entreprise passé', etat(wb), 'Votre délai de réponse est passé')
+    egal('btp quantité du marché dépassée', 'dépasse' in alerte_btp(wb), True)
+wb = recalcule(f, {('Marché', 'B16'): '', ('Métré', 'B5'): '9.9'})
+if wb:
+    egal('btp pas encore remis', etat(wb), 'À remettre'); egal('btp prix absent', wb['Métré']['L5'].value, 'Prix absent du bordereau'); egal('btp alerte prix absent', 'absent du bordereau' in alerte_btp(wb), True)
+wb = recalcule(f, {('Marché', 'B17'): J(2027, 2, 10), ('Marché', 'B18'): 'Non', ('Attachement', 'A11'): '1.1', ('Attachement', 'B11'): 'Doublon'})
+if wb:
+    egal('btp accepté', etat(wb), 'Accepté'); egal('btp numéro en double', 'deux fois' in alerte_btp(wb), True)
+wb = recalcule(f, {('Marché', 'B17'): J(2027, 2, 10), ('Marché', 'B18'): 'Oui', ('Marché', 'B19'): J(2027, 2, 15)})
+if wb: egal('btp réponse envoyée', etat(wb), 'Réponse envoyée')
+
 print(f'{n} vérifications, {len(echecs)} écart(s)' + (' (SABOTAGE)' if SABOTAGE else ''))
 for e in echecs: print('  ✗', e)
 sys.exit(1 if echecs else 0)

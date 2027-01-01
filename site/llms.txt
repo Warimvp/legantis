@@ -54,6 +54,7 @@ Repères :
 - [Congés payés au Maroc : calcul et tableau Excel gratuit](https://legantis.net/logiciels/rh/gestion-des-conges-maroc/): droit au congé selon les articles 231 à 246 du Code du travail, jours décomptés, ancienneté, avec un tableau Excel gratuit de suivi des soldes.
 - [Ordre de réparation garage : modèle Excel gratuit](https://legantis.net/logiciels/auto/ordre-de-reparation-garage/): contenu d'un ordre de réparation, accord du client, suppléments, restitution, loi 31-08, avec un classeur Excel gratuit sans inscription.
 - [Bon d'intervention : modèle Excel gratuit](https://legantis.net/logiciels/intervention/bon-d-intervention/): contenu d'un bon ou d'une fiche d'intervention, temps passé, pièces, matériel emporté (loi 31-08, article 73), avec un classeur Excel gratuit sans inscription (bon, registre, visites préventives).
+- [Attachement de travaux au Maroc : délais et modèle Excel gratuit](https://legantis.net/logiciels/btp/attachement-de-travaux-maroc/): contenu d'un attachement, différence avec le métré et le décompte, délais des marchés publics (CCAG-T, décret n° 2-14-394, article 61), avec un classeur Excel gratuit sans inscription (marché et délais, attachement, métré).
 
 ## Démarrer un projet
 
