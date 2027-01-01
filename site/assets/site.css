@@ -1749,6 +1749,7 @@ html[dir="rtl"] .pied-marque { padding-right: 0; border-right: 0; padding-left: 
 .fiches-logiciels a span { color: var(--gris); font-weight: 400; font-size: 0.9rem; }
 @media (hover: hover) { .fiches-logiciels a:hover { border-color: var(--tampon); } }
 .parcours-client--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.parcours-client + .guide-texte { margin-block-start: clamp(28px, 3vw, 40px); }   /* texte posé sous les cartes du parcours */
 @media (max-width: 1100px) { .parcours-client--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .parcours-client--4 { grid-template-columns: minmax(0, 1fr); } }
 .societe-texte .atouts--4 { margin-block: 32px; }

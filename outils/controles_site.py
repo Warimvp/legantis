@@ -893,8 +893,9 @@ for lg, sans_paie in (('en', 'No payroll'), ('ar', 'دون حساب الأجور
 # fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
 # montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
 GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc', 'auto': 'ordre-de-reparation-garage', 'intervention': 'bon-d-intervention', 'btp': 'attachement-de-travaux-maroc'}
-# Une fiche peut avoir un second guide, d'une autre intention (syndic : répartir les charges / choisir un logiciel, 01/01/2027).
-GUIDES_TOUS = list(GUIDES_PRO.items()) + [('syndic', 'choisir-logiciel-syndic')]
+# Une fiche peut avoir un second guide, d'une autre intention (syndic : répartir les charges / choisir un logiciel ; auto : l'ordre de réparation / par
+# où commencer, 01/01/2027).
+GUIDES_TOUS = list(GUIDES_PRO.items()) + [('syndic', 'choisir-logiciel-syndic'), ('auto', 'digitaliser-garage-maroc')]
 # TTC des abonnements (17/12/2026) : chaque carte d'abonnement porte le montant TTC mensuel et annuel de config/commercial.json, recopié de l'API de
 # Legantis Pro (champ cards, 5aff4ff) et comparé à elle par outils/grille_pro.py. Le site n'en calcule aucun : la carte affiche la chaîne de la config.
 def _ttc(c):
@@ -952,6 +953,19 @@ for f, g in GUIDES_TOUS:
     for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
         if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'pro.legantis.net', 'demo-pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: guide RH sans « sans module de paie »')
+# Guide « digitaliser un garage » (01/01/2027 ; sabotages : sabotages_controles_garage.py) : textes de la CNDP liés, limites d'Auto écrites, aucune promesse de
+# stock, aucune statistique ni superlatif, renvoi au guide voisin (le contenu de l'ordre n'y est pas répété) et lien retour.
+GARAGE = BASE + 'logiciels/auto/digitaliser-garage-maroc/'
+if GARAGE in pages:
+    h = sans_nav(open(fichier(GARAGE), encoding='utf-8').read()); t = re.sub(r'\s+', ' ', visible(h).replace('\xa0', ' ')); src = ''.join(re.findall(r'<p class="guide-source">(.*?)</p>', h, re.S))
+    for doc in ('Loi-09-08-Fr.pdf', 'deliberation-n-32-2015-13-02-2015.pdf'):
+        if not re.search(r'href="https://www\.cndp\.ma/[^"]*' + re.escape(doc) + '"', src): echecs.append(f'{GARAGE}: source de la CNDP absente ({doc})')
+    for limite in ("n'émet pas la facture", 'ne gère pas le stock de pièces', "n'envoie ni SMS ni e-mail", 'ne fonctionne pas sans connexion', 'ne réserve pas lui-même', "Les liens de suivi n'y fonctionnent pas", "n'est pas un avis juridique"):
+        if limite not in t: echecs.append(f'{GARAGE}: limite absente « {limite} »')
+    m = re.search(r'(?<!ne )\bgère (?:le|votre|vos) stocks?|\d\s?%|\bmeilleure?s?\b|\bleader\b|\bn°\s?1\b|gagne[rz] \d+|\bfois plus\b', t, re.I)
+    if m: echecs.append(f'{GARAGE}: stock promis, statistique ou superlatif « {m.group(0)} »')
+    voisin = BASE + 'logiciels/auto/ordre-de-reparation-garage/'
+    if '../ordre-de-reparation-garage/' not in pages[GARAGE].hrefs or '../digitaliser-garage-maroc/' not in pages[voisin].hrefs: echecs.append(f'{GARAGE}: guides du garage non reliés entre eux')
 # Pages qui citent la marque d'un tiers pour comparer (01/01/2027 ; loi 31-08, art. 22 : loyal, vérifiable, jamais trompeur) : sources datées avec lien vers le
 # site officiel de chaque marque, marques dites sans lien avec Legantis, notre intérêt écrit, aucun montant, aucun superlatif ni dénigrement, aucune image.
 CHOIX_SYNDIC = 'logiciels/syndic/choisir-logiciel-syndic/'

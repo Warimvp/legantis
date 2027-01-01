@@ -682,12 +682,100 @@ def choix_syndic(chemin):
     wb.save(chemin)
 
 
+# ── Auto : plan de passage du cahier au logiciel (01/01/2027) ─────────────────────────────────────────────────────────────────────
+ETAPES_GARAGE = [   # (étape, à faire, acquis quand, peut rester sur papier, durée proposée en semaines, trois questions du départ)
+    ('Préparer', 'Choisir l\'appareil de l\'accueil, la personne qui saisit et celle qui la remplace. Écrire les tarifs courants.', 'Deux personnes savent ouvrir une fiche.', 'La liste des tarifs affichée', 1,
+     ('Un appareil et une connexion sont disponibles à l\'accueil.', 'Deux personnes au moins savent enregistrer une voiture.', 'Les tarifs courants (heure, vidange, freins) sont écrits.')),
+    ('Enregistrer les voitures qui entrent', 'Client, téléphone, plaque, kilométrage à chaque entrée. Ne pas recopier l\'ancien cahier.', 'Une semaine passe sans voiture oubliée.', 'L\'ancien cahier, pour consultation', 2,
+     ('Chaque voiture qui entre est notée le jour même.', 'Le kilométrage d\'entrée est toujours relevé.', 'Une voiture se retrouve par sa plaque, sans tourner les pages.')),
+    ('Écrire l\'ordre et l\'accord', 'Lignes de travaux et total, puis réponse du client avec sa date et son moyen.', 'Aucun démontage ne commence sans accord noté.', 'L\'exemplaire signé par le client', 2,
+     ('Chaque réparation a un ordre écrit avant de commencer.', 'Le client connaît le total avant le démontage.', 'Son accord est daté, avec le moyen (signature, message, appel).')),
+    ('Noter les suppléments', 'Les écrire au moment où on les trouve, acceptés ou refusés, avec leur prix.', 'Le total payé s\'explique ligne par ligne.', 'La fiche imprimée du mécanicien', 1,
+     ('Un travail en plus est noté avant d\'être fait.', 'Le client donne son accord pour chaque supplément.', 'Les suppléments refusés restent écrits.')),
+    ('Fermer le dossier à la remise des clés', 'Kilométrage de sortie, garantie écrite, prochaine révision.', 'La plaque suffit à retrouver ce qui a été fait.', 'La facture, si elle est établie ailleurs', 1,
+     ('Le kilométrage de sortie est relevé.', 'La garantie donnée est écrite, avec sa durée.', 'La prochaine révision est notée (date ou kilométrage).')),
+    ('Passer les rendez-vous', 'Un seul agenda pour toute l\'équipe, avec les ponts et les absences.', 'Il ne reste qu\'un agenda.', 'Rien : deux agendas se contredisent', 2,
+     ('Il existe un seul agenda pour tout l\'atelier.', 'Chaque pont ou poste a son occupation du jour.', 'Les absences de l\'équipe y figurent.')),
+]
+
+
+def plan_garage(chemin):
+    wb = Workbook()
+    mode_emploi(wb, 'Passer du cahier au logiciel dans un garage', [
+        '1. Feuille « Départ » : répondez Oui ou Non aux dix-huit questions, telles que l\'atelier travaille aujourd\'hui. Le classeur indique la première étape qui n\'est pas acquise : commencez par elle.',
+        '2. Feuille « Plan » : écrivez votre jour de départ, un responsable par étape, et réglez les durées. Les dates se calculent. Imprimez la page et affichez-la.',
+        '3. Quand une étape est devenue une habitude, écrivez la date dans « Acquise le ». La colonne État suit : à venir, en cours, en retard, acquise.',
+        '4. Feuille « Dix voitures » : pendant quelques jours, tenez le cahier et le logiciel ensemble. Recopiez ici le kilométrage, le total et le nombre de suppléments des deux côtés. Les écarts ressortent.',
+        '5. Quand dix voitures sont saisies sans écart, fermez le cahier et rangez-le.',
+        'Les durées proposées (1 à 2 semaines par étape) viennent de Legantis : ce ne sont pas des règles. Réglez-les selon votre équipe.',
+        'Ce plan convient à tout logiciel de garage. N\'y écrivez pas le nom de vos clients : la plaque suffit pour comparer.',
+    ], ['Données des clients : loi n° 09-08 et délibération de la CNDP n° 32-2015 du 13/02/2015 sur la gestion des clients (cndp.ma, consultées le 01/01/2027).',
+        'Guide : https://legantis.net/logiciels/auto/digitaliser-garage-maroc/'])
+    haut, centre = Alignment(wrap_text=True, vertical='top'), Alignment(wrap_text=True, vertical='top', horizontal='center')
+    fort = Font(name='Arial', size=10, color=ENCRE, bold=True)
+    # Départ : trois questions par étape (lignes 5 à 22), bilan par étape à droite (G5:H10), conclusion en tête.
+    d = wb.create_sheet('Départ')
+    d['A1'] = 'Où en est votre atelier ?'; d['A1'].font = TITRE
+    d['A2'] = 'Commencez par :'; d['A2'].font = fort
+    entete(d, 4, ['Étape', 'Aujourd\'hui, dans l\'atelier', 'Oui / Non'], [34, 62, 12])
+    for i, et in enumerate(ETAPES_GARAGE):
+        for j, question in enumerate(et[5]):
+            r = 5 + 3 * i + j
+            case(d, f'A{r}', f'{i + 1}. {et[0]}' if j == 0 else None).alignment = haut
+            case(d, f'B{r}', question).alignment = haut; case(d, f'C{r}', None, saisie=True).alignment = centre
+            d.row_dimensions[r].height = 20
+    dv = DataValidation(type='list', formula1='"Oui,Non"', allow_blank=True, showErrorMessage=True, errorTitle='Réponse', error='Oui ou Non'); d.add_data_validation(dv); dv.add('C5:C22')
+    d.column_dimensions['D'].width = 3
+    for col, t, l in (('E', 'Étape', 40), ('F', 'Oui', 8), ('G', 'Bilan', 20)):
+        c = d[f'{col}4']; c.value = t; c.font, c.fill, c.border = ENTETE, FOND_ENTETE, CADRE; d.column_dimensions[col].width = l
+    for i, et in enumerate(ETAPES_GARAGE):
+        r, z = 5 + i, f'C{5 + 3 * i}:C{7 + 3 * i}'
+        case(d, f'E{r}', f'{i + 1}. {et[0]}'); case(d, f'F{r}', f'=COUNTIF({z},"Oui")', fmt='0').alignment = centre
+        case(d, f'G{r}', f'=IF(COUNTIF({z},"Oui")+COUNTIF({z},"Non")<3,"À répondre",IF(F{r}=3,"Acquise","À mettre en place"))')
+    case(d, 'B2', '=IF(COUNTIF(G5:G10,"À répondre")>0,"Répondez aux "&(18-COUNTIF(C5:C22,"Oui")-COUNTIF(C5:C22,"Non"))&" questions restantes",IF(COUNTIF(G5:G10,"Acquise")=6,"Les six étapes sont acquises",INDEX(E5:E10,MATCH("À mettre en place",G5:G10,0))))', gras=True)
+    d.conditional_formatting.add('G5:G10', FormulaRule(formula=['G5="À mettre en place"'], fill=ROUGE))
+    # Plan : dates en chaîne depuis le jour de départ (B3) ; une étape commence le lendemain de la fin de la précédente. B4 = date du jour, remplaçable.
+    p = wb.create_sheet('Plan')
+    p['A1'] = 'Plan de passage au logiciel'; p['A1'].font = TITRE
+    for r, lib, v, saisie, aide in ((3, 'Jour de départ', None, True, 'Évitez une semaine de fête ou de départs en vacances.'), (4, 'Date du jour', '=TODAY()', False, 'Calculée à l\'ouverture du classeur.')):
+        p[f'A{r}'] = lib; p[f'A{r}'].font = fort; case(p, f'B{r}', v, saisie=saisie, fmt=DATE).alignment = Alignment(horizontal='left'); p[f'C{r}'] = aide; p[f'C{r}'].font = NOTE
+    entete(p, 6, ['Étape', 'À faire', 'C\'est acquis quand', 'Peut rester sur papier', 'Responsable', 'Semaines', 'Du', 'Au', 'Acquise le', 'État'], [26, 42, 30, 26, 18, 10, 12, 12, 12, 13])
+    for i, et in enumerate(ETAPES_GARAGE):
+        r = 7 + i
+        for col, v in zip('ABCD', (f'{i + 1}. {et[0]}', et[1], et[2], et[3])): case(p, f'{col}{r}', v, gras=col == 'A').alignment = haut
+        case(p, f'E{r}', None, saisie=True).alignment = haut; case(p, f'F{r}', et[4], saisie=True, fmt='0').alignment = centre
+        case(p, f'G{r}', '=IF(ISNUMBER(B3),B3,"")' if i == 0 else f'=IF(ISNUMBER(H{r - 1}),H{r - 1}+1,"")', fmt=DATE).alignment = centre
+        case(p, f'H{r}', f'=IF(AND(ISNUMBER(G{r}),N(F{r})>0),G{r}+7*F{r}-1,"")', fmt=DATE).alignment = centre
+        case(p, f'I{r}', None, saisie=True, fmt=DATE).alignment = centre
+        case(p, f'J{r}', f'=IF(ISNUMBER(I{r}),"Acquise",IF(NOT(ISNUMBER(H{r})),"À dater",IF($B$4>H{r},"En retard",IF($B$4>=G{r},"En cours","À venir"))))').alignment = centre
+        p.row_dimensions[r].height = 56
+    dv = DataValidation(type='whole', operator='between', formula1='1', formula2='26', allow_blank=True, showErrorMessage=True, errorTitle='Semaines', error='Un nombre entier de semaines, de 1 à 26'); p.add_data_validation(dv); dv.add('F7:F12')
+    p.conditional_formatting.add('J7:J12', FormulaRule(formula=['J7="En retard"'], fill=ROUGE))
+    p['A14'] = 'Étapes acquises'; p['A14'].font = fort; case(p, 'B14', '=COUNTIF(J7:J12,"Acquise")&" sur 6"', gras=True)
+    # Dix voitures : deux saisies côte à côte ; une ligne n'est comparée que si ses six valeurs sont des nombres.
+    v = wb.create_sheet('Dix voitures')
+    v['A1'] = 'Dix voitures, deux saisies'; v['A1'].font = TITRE
+    v['A2'] = 'À retenir :'; v['A2'].font = fort; v.merge_cells('B2:F2')
+    entete(v, 4, ['Plaque', 'Km, cahier', 'Km, logiciel', 'Total, cahier', 'Total, logiciel', 'Suppléments, cahier', 'Suppléments, logiciel', 'Résultat', 'Ce qui explique l\'écart'], [16, 13, 13, 16, 16, 14, 14, 30, 44])
+    for r in range(5, 15):
+        case(v, f'A{r}', None, saisie=True)
+        for col, fmt in zip('BCDEFG', ('#,##0', '#,##0', MAD, MAD, '0', '0')): case(v, f'{col}{r}', None, saisie=True, fmt=fmt)
+        case(v, f'H{r}', f'=IF(COUNTA(A{r}:G{r})=0,"",IF(COUNT(B{r}:G{r})<6,"À compléter",IF(AND(B{r}=C{r},ROUND(D{r}-E{r},2)=0,F{r}=G{r}),"Identique","Écart : "&MID(IF(B{r}<>C{r},", km","")&IF(ROUND(D{r}-E{r},2)<>0,", total","")&IF(F{r}<>G{r},", suppléments",""),3,40))))')
+        case(v, f'I{r}', None, saisie=True).alignment = haut; v.row_dimensions[r].height = 24
+    case(v, 'B2', '=IF(COUNTIF(H5:H14,"Identique")=10,"Dix voitures sans écart : vous pouvez fermer le cahier",COUNTIF(H5:H14,"Identique")&" sur 10 sans écart, "&COUNTIF(H5:H14,"Écart*")&" avec écart : continuez les deux saisies")', gras=True)
+    v.conditional_formatting.add('H5:H14', FormulaRule(formula=['LEFT(H5,5)="Écart"'], fill=ROUGE))
+    for f in wb.worksheets: f.page_setup.orientation = 'landscape'; f.page_setup.paperSize = 9; f.page_setup.fitToWidth = 1; f.page_setup.fitToHeight = 1; f.sheet_properties.pageSetUpPr.fitToPage = True
+    wb.properties.creator = 'Legantis'; wb.properties.lastModifiedBy = 'Legantis'
+    wb.save(chemin)
+
+
 MODELES = {
     ('logiciels', 'syndic', 'repartition-charges-copropriete', 'modele-repartition-charges-copropriete.xlsx'): syndic,
     ('logiciels', 'syndic', 'choisir-logiciel-syndic', 'grille-choix-logiciel-syndic.xlsx'): choix_syndic,
     ('logiciels', 'immobilier', 'quittance-de-loyer-maroc', 'modele-suivi-loyers-quittance.xlsx'): immobilier,
     ('logiciels', 'rh', 'gestion-des-conges-maroc', 'modele-suivi-conges.xlsx'): rh,
     ('logiciels', 'auto', 'ordre-de-reparation-garage', 'modele-ordre-de-reparation.xlsx'): auto,
+    ('logiciels', 'auto', 'digitaliser-garage-maroc', 'plan-passage-au-logiciel-garage.xlsx'): plan_garage,
     ('logiciels', 'intervention', 'bon-d-intervention', 'modele-bon-d-intervention.xlsx'): intervention,
     ('logiciels', 'btp', 'attachement-de-travaux-maroc', 'modele-attachement-de-travaux.xlsx'): btp,
 }

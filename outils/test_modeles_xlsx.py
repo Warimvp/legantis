@@ -238,6 +238,30 @@ for recettes, etats, rapport in ((200000, 'Annexes 10, 13-1 et 13-2 au moins', '
     wb = recalcule(f, {('Copropriété', 'B5'): recettes})
     if wb: egal(f'choix seuil {recettes}', (wb['Copropriété']['B16'].value, wb['Copropriété']['B17'].value), (etats, rapport))
 
+# Plan « digitaliser un garage » : départ (première étape non acquise), dates en chaîne, états à leurs bornes, comparaison des dix voitures.
+f = os.path.join(SITE, 'auto', 'digitaliser-garage-maroc', 'plan-passage-au-logiciel-garage.xlsx')
+wb = recalcule(f, {})
+if wb:
+    sans_erreur('garage (vide)', wb)
+    egal('garage départ vide', wb['Départ']['B2'].value, 'Répondez aux 18 questions restantes'); egal('garage sans date', (wb['Plan']['G7'].value or '', wb['Plan']['J12'].value), ('', 'À dater')); egal('garage voitures vides', wb['Dix voitures']['B2'].value, '0 sur 10 sans écart, 0 avec écart : continuez les deux saisies')
+s = {('Départ', f'C{r}'): 'Oui' for r in range(5, 23)}; s[('Départ', 'C12')] = 'Non'; s[('Départ', 'C20')] = 'Non'
+J = datetime.date
+s.update({('Plan', 'B3'): J(2027, 2, 1), ('Plan', 'B4'): J(2027, 2, 21), ('Plan', 'I7'): J(2027, 2, 8)})
+for r in range(5, 15):
+    for col, val in zip('ABCDEFG', (f'{r}-A-1', 1000 * r, 1000 * r, 450.1, 450.1, 1, 1)): s[('Dix voitures', f'{col}{r}')] = val
+s[('Dix voitures', 'C6')] = 6001; s[('Dix voitures', 'E7')] = 450.2; s[('Dix voitures', 'G7')] = 0; s[('Dix voitures', 'F8')] = None
+if SABOTAGE: s[('Plan', 'H8')] = '=G8+7*F8'; s[('Départ', 'F7')] = '=COUNTIF(C5:C22,"Oui")'; s[('Dix voitures', 'H7')] = '=IF(B7=C7,"Identique","Écart")'
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('garage', wb); d, p, v = wb['Départ'], wb['Plan'], wb['Dix voitures']
+    egal('garage première étape à mettre en place', (d['B2'].value, d['F7'].value, d['G5'].value, d['G7'].value, d['G10'].value), ("3. Écrire l'ordre et l'accord", 2, 'Acquise', 'À mettre en place', 'À mettre en place'))
+    egal('garage dates', [str(p[c].value)[:10] for c in ('G7', 'H7', 'G8', 'H8', 'G12', 'H12')], ['2027-02-01', '2027-02-07', '2027-02-08', '2027-02-21', '2027-03-22', '2027-04-04'])
+    egal('garage états', [p[f'J{r}'].value for r in (7, 8, 9)], ['Acquise', 'En cours', 'À venir']); egal('garage acquises', p['B14'].value, '1 sur 6')
+    egal('garage écarts', [v[f'H{r}'].value for r in (5, 6, 7, 8)], ['Identique', 'Écart : km', 'Écart : total, suppléments', 'À compléter']); egal('garage bilan', v['B2'].value, '7 sur 10 sans écart, 2 avec écart : continuez les deux saisies')
+s.update({('Plan', 'B4'): J(2027, 2, 22), ('Départ', 'C12'): 'Oui', ('Départ', 'C20'): 'Oui', ('Dix voitures', 'C6'): 6000, ('Dix voitures', 'E7'): 450.1, ('Dix voitures', 'G7'): 1, ('Dix voitures', 'F8'): 1})
+wb = recalcule(f, s)
+if wb: egal('garage tout acquis, retard au lendemain, cahier fermé', (wb['Départ']['B2'].value, wb['Plan']['J8'].value, wb['Dix voitures']['B2'].value), ('Les six étapes sont acquises', 'En retard', 'Dix voitures sans écart : vous pouvez fermer le cahier'))
+
 print(f'{n} vérifications, {len(echecs)} écart(s)' + (' (SABOTAGE)' if SABOTAGE else ''))
 for e in echecs: print('  ✗', e)
 sys.exit(1 if echecs else 0)

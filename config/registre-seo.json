@@ -49,6 +49,7 @@
   {"cle": "logiciels.btp.attachement-de-travaux-maroc", "chemin": "/logiciels/btp/attachement-de-travaux-maroc/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-btp", "grappe": "logiciels"},
   {"cle": "logiciels.auto", "chemin": "/logiciels/auto/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-auto", "grappe": "logiciels"},
   {"cle": "logiciels.auto.ordre-de-reparation-garage", "chemin": "/logiciels/auto/ordre-de-reparation-garage/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-auto", "grappe": "logiciels"},
+  {"cle": "logiciels.auto.digitaliser-garage-maroc", "chemin": "/logiciels/auto/digitaliser-garage-maroc/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-auto", "grappe": "logiciels"},
   {"cle": "logiciels.btp", "chemin": "/logiciels/btp/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-btp", "grappe": "logiciels"},
   {"cle": "logiciels.immobilier", "chemin": "/logiciels/immobilier/", "langue": "fr", "type": "logiciel", "statut": "publiee", "indexation": "index", "produit": "legantis-immobilier", "grappe": "logiciels"},
   {"cle": "logiciels.immobilier.quittance-de-loyer-maroc", "chemin": "/logiciels/immobilier/quittance-de-loyer-maroc/", "langue": "fr", "type": "guide", "statut": "publiee", "indexation": "index", "produit": "legantis-immobilier", "grappe": "logiciels"},
