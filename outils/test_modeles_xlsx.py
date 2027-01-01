@@ -1,4 +1,4 @@
-"""Vérifie les formules des trois modèles Excel : copie, saisies connues, recalcul par LibreOffice (soffice --headless), relecture
+"""Vérifie les formules des quatre modèles Excel : copie, saisies connues, recalcul par LibreOffice (soffice --headless), relecture
 des valeurs calculées, et aucune cellule en erreur (#NAME?, #VALUE!, Err:…) dans aucune feuille.
     ~/.local/bin/uv run --no-project --with openpyxl python outils/test_modeles_xlsx.py
 Sortie 1 au premier écart. Sabotage : SABOTAGE=1 casse une formule de chaque copie ; le test doit alors échouer."""
@@ -113,6 +113,36 @@ if wb:
     egal('rh autre absence non décomptée', sa['G6'].value, 0)
 wb = recalcule(f, {('Paramètres', 'B7'): 1.5, ('Paramètres', 'B8'): 'Samedi et dimanche'})
 if wb: egal('rh repos samedi et dimanche : 06 au 11/04', wb['Congés']['E5'].value, 5)
+
+# Auto : 1,5 h et 0,5 h à 200, pièces 350 et 400, supplément accepté 2 × 300, refusé 120 ; TVA 20 % saisie pour le test.
+f = os.path.join(SITE, 'auto', 'ordre-de-reparation-garage', 'modele-ordre-de-reparation.xlsx')
+wb = recalcule(f, {})
+if wb:
+    sans_erreur('auto (taux vide)', wb)
+    egal('auto rappel du taux', wb['Garage']['A10'].value, 'À FAIRE : saisissez votre taux de TVA (case B7), 0 si vous n\'en facturez pas.')
+    egal('auto TTC sans taux', wb['Ordre']['E42'].value, 'Taux à saisir')
+s = {('Garage', 'B7'): 0.2, ('Ordre', 'E50'): 84000}
+if SABOTAGE: s[('Ordre', 'E39')] = '=SUM(E30:E35)'
+wb = recalcule(f, s)
+if wb:
+    sans_erreur('auto', wb)
+    o, t = wb['Ordre'], wb['Registre']
+    egal('auto main-d\'œuvre', o['E37'].value, 400)
+    egal('auto pièces', o['E38'].value, 750)
+    egal('auto suppléments acceptés seulement', o['E39'].value, 600)
+    egal('auto total HT', o['E40'].value, 1750)
+    egal('auto TVA', o['E41'].value, 350)
+    egal('auto TTC', o['E42'].value, 2100)
+    egal('auto km de sortie incohérent', (o['A53'].value or '').startswith('À VÉRIFIER'), True)
+    egal('auto aucune alerte de supplément', o['A43'].value or '', '')
+    egal('registre en retard', t['J5'].value, 'En retard')
+    egal('registre en cours', t['J6'].value, 'En cours')
+    egal('registre rendu', t['J7'].value, 'Rendu')
+    egal('registre ligne vide', t['J8'].value or '', '')
+wb = recalcule(f, {('Garage', 'B7'): 0, ('Ordre', 'A31'): 'En attente'})
+if wb:
+    egal('auto TTC à taux zéro', wb['Ordre']['E42'].value, 1750)
+    egal('auto supplément en attente signalé', wb['Ordre']['A43'].value, 'À FAIRE : un supplément attend la réponse du client.')
 
 print(f'{n} vérifications, {len(echecs)} écart(s)' + (' (SABOTAGE)' if SABOTAGE else ''))
 for e in echecs: print('  ✗', e)

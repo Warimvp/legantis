@@ -48,9 +48,11 @@ Repères :
 
 - [Combien coûte un site web au Maroc en 2026 ?](https://legantis.net/prix-site-web-maroc/): prix publiés par des prestataires installés au Maroc, type de site par type de site, ce qui fait varier un devis, frais annuels et questions à poser.
 - [Logiciel sur mesure ou standard : que choisir au Maroc ?](https://legantis.net/logiciel-sur-mesure-ou-standard/): quand un logiciel du commerce suffit, quand le sur-mesure se justifie, le cas des commandes des distributeurs, le coût sur trois ans.
+- [Shopify, WooCommerce ou sur mesure au Maroc : que choisir ?](https://legantis.net/shopify-woocommerce-ou-sur-mesure-maroc/): quand chaque solution convient, paiement à la livraison et par carte au Maroc, entretien, arabe, export des données ; sources officielles datées.
 - [Répartition des charges de copropriété au Maroc](https://legantis.net/logiciels/syndic/repartition-charges-copropriete/): quote-part de chaque lot (loi 18-00), calcul d'un appel de fonds, budget, encaissements et impayés, avec un modèle Excel gratuit sans inscription.
 - [Quittance de loyer au Maroc : la règle et un modèle Excel](https://legantis.net/logiciels/immobilier/quittance-de-loyer-maroc/): le reçu prévu par l'article 11 de la loi 67-12, les mentions à porter, un modèle Excel gratuit de suivi des loyers et de quittance.
 - [Congés payés au Maroc : calcul et tableau Excel gratuit](https://legantis.net/logiciels/rh/gestion-des-conges-maroc/): droit au congé selon les articles 231 à 246 du Code du travail, jours décomptés, ancienneté, avec un tableau Excel gratuit de suivi des soldes.
+- [Ordre de réparation garage : modèle Excel gratuit](https://legantis.net/logiciels/auto/ordre-de-reparation-garage/): contenu d'un ordre de réparation, accord du client, suppléments, restitution, loi 31-08, avec un classeur Excel gratuit sans inscription.
 
 ## Démarrer un projet
 

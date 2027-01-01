@@ -308,7 +308,7 @@ CTA_UNIQUES = ('barre-cta', 'menu-devis', 'pied-devis')
 PAGES_STAGE = ('stage-commercial-casablanca/',)
 # Logiciels Legantis (07/12/2026) : sur la page des logiciels, le bouton plein « Demander un accès » (classe acces) ouvre un e-mail de demande d'accès pilote, contrôlé plus bas (« Logiciels »).
 PAGES_LOGICIELS = ('logiciels/',)
-TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'etude-de-cas-joutia/': '?type=mobile', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel', 'logiciels/': '?type=logiciel'}
+TYPES_PAGE = {'creation-site-web-casablanca/': '?type=vitrine', 'application-web-maroc/': '?type=web', 'application-mobile-casablanca/': '?type=mobile', 'logiciel-sur-mesure-maroc/': '?type=logiciel', 'conseil-reprise-application-maroc/': '?type=autre', 'etude-de-cas-atlasya/': '?type=web', 'etude-de-cas-rihla/': '?type=mobile', 'etude-de-cas-ostad/': '?type=web', 'etude-de-cas-joutia/': '?type=mobile', 'e-commerce-marketplace-maroc/': '?type=ecommerce', 'automatisation-integrations-maroc/': '?type=logiciel', 'expertise-technique/': '', 'partenaires-sous-traitance/': '?type=autre', 'prix-site-web-maroc/': '?type=vitrine', 'logiciel-sur-mesure-ou-standard/': '?type=logiciel', 'shopify-woocommerce-ou-sur-mesure-maroc/': '?type=ecommerce', 'logiciels/': '?type=logiciel'}
 for u in gabarit:
     h = open(fichier(u), encoding='utf-8').read()
     rel = u[len(BASE):]
@@ -881,7 +881,7 @@ for lg, sans_paie in (('en', 'No payroll'), ('ar', 'دون حساب الأجور
 # démonstration et essai de SON logiciel (aucune autre démo), lien de téléchargement vers un .xlsx qui existe à côté de la page, JSON-LD Article +
 # fil à quatre niveaux sans avis, note ni offre, sources officielles datées (p.guide-source « consulté(e)s le jj/mm/aaaa » + lien .gov.ma), aucun
 # montant, aucune conformité promise, liens legantis.net vers les seuls sous-domaines connus ; le guide RH dit « sans module de paie ».
-GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc'}
+GUIDES_PRO = {'syndic': 'repartition-charges-copropriete', 'immobilier': 'quittance-de-loyer-maroc', 'rh': 'gestion-des-conges-maroc', 'auto': 'ordre-de-reparation-garage'}
 # TTC des abonnements (17/12/2026) : chaque carte d'abonnement porte le montant TTC mensuel et annuel de config/commercial.json, recopié de l'API de
 # Legantis Pro (champ cards, 5aff4ff) et comparé à elle par outils/grille_pro.py. Le site n'en calcule aucun : la carte affiche la chaîne de la config.
 def _ttc(c):
@@ -939,6 +939,20 @@ for f, g in GUIDES_PRO.items():
     for href in re.findall(r'href="(https?://[^"/]*legantis\.net[^"]*)"', h):
         if urlparse(href).scheme != 'https' or urlparse(href).netloc not in ('legantis.net', 'compte.legantis.net', 'pro.legantis.net', 'demo-pro.legantis.net'): echecs.append(f'{u}: lien inattendu {href}')
     if f == 'rh' and not re.search(r'sans module de paie', t, re.I): echecs.append(f'{u}: guide RH sans « sans module de paie »')
+# Pages qui citent la marque d'un tiers pour comparer (01/01/2027 ; loi 31-08, art. 22 : loyal, vérifiable, jamais trompeur) : sources datées avec lien vers le
+# site officiel de chaque marque, marques dites sans lien avec Legantis, notre intérêt écrit, aucun montant, aucun superlatif ni dénigrement, aucune image.
+COMPARATIFS = {'shopify-woocommerce-ou-sur-mesure-maroc/': ('https://help.shopify.com/', 'https://wordpress.org/')}
+for rel, officiels in COMPARATIFS.items():
+    u = BASE + rel
+    if u not in pages: echecs.append(f'{u}: page comparative absente du sitemap'); continue
+    h = sans_nav(open(fichier(u), encoding='utf-8').read()); t = visible(h); corps = h[h.find('<main'):h.find('</main>')]
+    src = re.search(r'<p class="guide-source">(.*?)</p>', h, re.S); src = src.group(1) if src else ''
+    if not re.search(r'consultées? le \d{2}/\d{2}/\d{4}', src.replace('&nbsp;', ' ')) or any(f'href="{o}' not in src for o in officiels): echecs.append(f'{u}: comparatif sans sources officielles datées')
+    if 'marques de leurs propriétaires, sans lien avec Legantis' not in t: echecs.append(f'{u}: comparatif sans la mention des marques')
+    if 'nous avons donc un intérêt dans cette comparaison' not in t: echecs.append(f'{u}: comparatif sans notre intérêt écrit')
+    if re.search(r'\d[\d ]*\s*(MAD|DH|dirhams?|dollars|€|\$)', t, re.I): echecs.append(f'{u}: montant écrit dans un comparatif')
+    if re.search(r'\b(meilleure?s?|n° ?1|numéro un|leader|arnaque|dangereu(x|se)|dépassée?s?|le moins cher)\b', visible(corps), re.I): echecs.append(f'{u}: superlatif ou dénigrement dans un comparatif')
+    if '<img' in corps: echecs.append(f'{u}: image dans un comparatif (jamais le logo d\'un tiers)')
 # Joutia est ouverte au public (web, App Store, Google Play) depuis novembre 2026 : aucune page ne doit la dire « en développement »
 # ni dire que nous n'avons « pas encore ouvert » de marketplace au public (contradiction relevée le 10/12/2026).
 for u, p in pages.items():

@@ -17,7 +17,19 @@ def essai(nom, fichier, ancien, nouveau, attendu, tous=False):
 S='site/logiciels/syndic/repartition-charges-copropriete/index.html'
 I='site/logiciels/immobilier/quittance-de-loyer-maroc/index.html'
 R='site/logiciels/rh/gestion-des-conges-maroc/index.html'
+A='site/logiciels/auto/ordre-de-reparation-garage/index.html'
+C='site/shopify-woocommerce-ou-sur-mesure-maroc/index.html'
 T=[
+ ('guide Auto : fiche sans lien','site/logiciels/auto/index.html','href="ordre-de-reparation-garage/"','href="../"','aucun lien vers son guide ordre-de-reparation-garage/',True),
+ ('guide Auto : modèle introuvable',A,'href="modele-ordre-de-reparation.xlsx"','href="modele.xlsx"','modèle modele.xlsx introuvable',True),
+ ('accueil sans le guide Auto','site/index.html','href="logiciels/auto/ordre-de-reparation-garage/"','href="logiciels/auto/"','section Ressources sans lien vers le guide logiciels/auto/',True),
+ ('comparatif : sources sans date',C,'consultées le 01/01/2027','consultées récemment','comparatif sans sources officielles datées',True),
+ ('comparatif : source officielle retirée',C,'https://help.shopify.com/','https://exemple.org/','comparatif sans sources officielles datées',True),
+ ('comparatif : marques non attribuées',C,'sans lien avec Legantis','citées ici','comparatif sans la mention des marques',True),
+ ('comparatif : intérêt tu',C,'nous avons donc un intérêt dans cette comparaison','nous sommes neutres','comparatif sans notre intérêt écrit',True),
+ ('comparatif : prix d\'un tiers',C,'<p class="chapeau">','<p class="chapeau">Shopify coûte 29 dollars. ','montant écrit dans un comparatif'),
+ ('comparatif : superlatif',C,'<p class="chapeau">','<p class="chapeau">Notre boutique est la meilleure. ','superlatif ou dénigrement'),
+ ('comparatif : logo d\'un tiers',C,'<p class="chapeau">','<img src="../assets/partage.png" alt="Shopify"><p class="chapeau">','image dans un comparatif'),
  ('guide sans lien vers sa fiche',S,'href="../"','href="../../"','pas de lien vers sa fiche ../',True),
  ('fiche sans lien vers son guide','site/logiciels/syndic/index.html','href="repartition-charges-copropriete/"','href="../"','aucun lien vers son guide repartition-charges-copropriete/',True),
  ('démo d\'un autre logiciel',I,'demo?logiciel=immobilier','demo?logiciel=syndic','lien de démonstration vers un autre logiciel',True),
@@ -34,4 +46,5 @@ T=[
  ('guide retiré du sitemap','site/sitemap.xml','<loc>https://legantis.net/logiciels/rh/gestion-des-conges-maroc/</loc>','<loc>https://legantis.net/logiciels/rh/</loc>','guides des logiciels du sitemap'),
  ('second guide pour la même fiche (cannibalisation)','site/sitemap.xml','<loc>https://legantis.net/logiciels/rh/gestion-des-conges-maroc/</loc>','<loc>https://legantis.net/logiciels/rh/conges-payes-maroc/</loc>','guides des logiciels du sitemap'),
 ]
-n=sum(essai(*t) for t in T); print(n,'sabotages détectés sur',len(T)); sys.exit(0 if n==len(T) else 1)
+from concurrent.futures import ThreadPoolExecutor   # quatre copies à la fois : chaque sabotage a son propre dossier
+n=sum(ThreadPoolExecutor(4).map(lambda t: essai(*t), T)); print(n,'sabotages détectés sur',len(T)); sys.exit(0 if n==len(T) else 1)

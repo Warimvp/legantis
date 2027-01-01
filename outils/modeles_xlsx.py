@@ -1,4 +1,4 @@
-"""Génère les trois modèles Excel gratuits liés aux guides de /logiciels/<fiche>/<guide>/ (13/12/2026).
+"""Génère les quatre modèles Excel gratuits liés aux guides de /logiciels/<fiche>/<guide>/ (13/12/2026).
     ~/.local/bin/uv run --no-project --with openpyxl python outils/modeles_xlsx.py [dossier-du-site]
 Aucune donnée personnelle : lots, logements, locataires et salariés sont des exemples nommés « exemple » / « Salarié 1 ».
 Aucune règle légale n'est codée en dur : la quote-part vient du règlement de copropriété, le nombre de jours de congé acquis par
@@ -275,10 +275,108 @@ def rh(chemin):
     wb.save(chemin)
 
 
+# ── Auto : ordre de réparation imprimable et registre de l'atelier (01/01/2027) ────────────────────────────────────────────────
+def auto(chemin):
+    wb = Workbook()
+    mode_emploi(wb, 'Ordre de réparation et registre d\'atelier', [
+        '1. Feuille « Garage » : vos coordonnées, le taux de TVA que vous appliquez (case vide au départ, 0 si vous n\'en facturez pas) et la date du jour à utiliser pour repérer les retards.',
+        '2. Feuille « Ordre » : un véhicule par ordre. Remplissez l\'entrée (client, véhicule, kilométrage, état), la demande du client, puis les lignes de main-d\'œuvre et de pièces. Faites signer avant de commencer.',
+        '3. Un travail en plus se découvre en route ? Ajoutez-le dans « Travaux supplémentaires », appelez le client, notez sa réponse, la date et le moyen. Seules les lignes « Accepté » entrent dans le total.',
+        '4. À la restitution : kilométrage de sortie, date, garantie que vous accordez, signature. Imprimez la feuille en deux exemplaires, un pour le client.',
+        '5. Feuille « Registre » : une ligne par ordre, pour retrouver un véhicule et voir ce qui est en retard. Pour garder chaque ordre, enregistrez une copie du classeur à son numéro.',
+        'Les valeurs déjà saisies sont un exemple fictif : remplacez-les par les vôtres. Ce fichier n\'est pas une facture.',
+    ], ['Sources (consultées le 01/01/2027) : loi n° 31-08 édictant des mesures de protection du consommateur, articles 3 et 4, version publiée par le ministère de la Justice (adala.justice.gov.ma).',
+        'Guide : https://legantis.net/logiciels/auto/ordre-de-reparation-garage/'])
+    g = wb.create_sheet('Garage')
+    g.column_dimensions['A'].width = 40; g.column_dimensions['B'].width = 34; g.column_dimensions['C'].width = 62
+    g['A1'] = 'Votre garage'; g['A1'].font = TITRE
+    for i, (lib, val, fmt, aide) in enumerate([('Nom du garage', 'Garage exemple', None, None), ('Adresse', 'Adresse du garage', None, None), ('Téléphone', None, None, None),
+                                               ('ICE', None, '@', 'Identifiant commun de l\'entreprise'), ('Taux de TVA appliqué', None, '0%', 'À saisir : aucun taux n\'est proposé d\'office. 0 si vous ne facturez pas de TVA.'),
+                                               ('Date du jour (pour les retards)', datetime.date(2027, 1, 15), DATE, 'À mettre à jour, ou écrivez =AUJOURDHUI()')], start=3):
+        g.cell(row=i, column=1, value=lib).font = NORMAL
+        case(g, f'B{i}', val, saisie=True, fmt=fmt)
+        if aide: g.cell(row=i, column=3, value=aide).font = NOTE
+    g['A10'] = '=IF(B7="","À FAIRE : saisissez votre taux de TVA (case B7), 0 si vous n\'en facturez pas.","")'
+    g['A10'].font = Font(name='Arial', size=10, bold=True, color='A4161A')
+    o = wb.create_sheet('Ordre')
+    for col, l in zip('ABCDEFG', (15, 38, 10, 14, 15, 13, 17)): o.column_dimensions[col].width = l
+    def titre(r, t):
+        o.cell(row=r, column=1, value=t)
+        for k in range(1, 8): o.cell(row=r, column=k).fill, o.cell(row=r, column=k).font = FOND_ENTETE, ENTETE
+    def champ(r, lib, val=None, fmt=None, col='A', dest='B', fin=None):
+        o[f'{col}{r}'] = lib; o[f'{col}{r}'].font = NORMAL
+        case(o, f'{dest}{r}', val, saisie=True, fmt=fmt)
+        o[f'{dest}{r}'].alignment = Alignment(horizontal='left', vertical='top', wrap_text=True)
+        if fin:
+            for k in range(ord(dest) + 1, ord(fin) + 1): case(o, f'{chr(k)}{r}', saisie=True)
+            o.merge_cells(f'{dest}{r}:{fin}{r}')
+    o['A1'] = 'ORDRE DE RÉPARATION'; o['A1'].font = TITRE
+    o['A2'] = '=Garage!B3&" · "&Garage!B4&IF(Garage!B5="",""," · "&Garage!B5)&IF(Garage!B6="",""," · ICE "&Garage!B6)'; o['A2'].font = NOTE
+    titre(4, 'Entrée du véhicule')
+    champ(5, 'N° d\'ordre', 'OR-2027-001'); champ(5, 'Entré le', datetime.date(2027, 1, 11), DATE, 'D', 'E', 'G')
+    champ(6, 'Client', 'Client exemple'); champ(6, 'Téléphone', None, '@', 'D', 'E', 'G')
+    champ(7, 'Véhicule', 'Marque et modèle'); champ(7, 'Plaque', '00000-A-00', None, 'D', 'E', 'G')
+    champ(8, 'Km à l\'entrée', 84200, '#,##0'); champ(8, 'Carburant', '1/2', '@', 'D', 'E', 'G')
+    champ(9, 'État constaté', 'Rayure aile avant droite, pare-chocs intact', None, 'A', 'B', 'G')
+    champ(10, 'Demande', 'Bruit au freinage, vidange', None, 'A', 'B', 'G'); o.row_dimensions[10].height = 30
+    champ(11, 'Prêt prévu le', datetime.date(2027, 1, 13), DATE)
+    titre(13, 'Travaux convenus')
+    for i, t in enumerate(['Type', 'Désignation', 'Quantité', 'Prix unitaire HT', 'Total HT'], start=1):
+        c = o.cell(row=14, column=i, value=t); c.font = Font(name='Arial', size=10, bold=True, color=ENCRE); c.border = CADRE; c.alignment = Alignment(wrap_text=True)
+    ex = [('Main-d\'œuvre', 'Remplacement des plaquettes avant', 1.5, 200), ('Pièce', 'Jeu de plaquettes avant', 1, 350), ('Main-d\'œuvre', 'Vidange', 0.5, 200), ('Pièce', 'Huile et filtre', 1, 400)]
+    for r in range(15, 27):
+        v = ex[r - 15] if r - 15 < len(ex) else (None,) * 4
+        case(o, f'A{r}', v[0], saisie=True); case(o, f'B{r}', v[1], saisie=True); case(o, f'C{r}', v[2], saisie=True, fmt='0.00'); case(o, f'D{r}', v[3], saisie=True, fmt='#,##0.00')
+        case(o, f'E{r}', f'=IF(OR(C{r}="",D{r}=""),"",ROUND(C{r}*D{r},2))', fmt='#,##0.00')
+    titre(28, 'Travaux supplémentaires (rien ne commence sans réponse du client)')
+    for i, t in enumerate(['Réponse', 'Désignation', 'Quantité', 'Prix unitaire HT', 'Total HT', 'Date', 'Moyen'], start=1):
+        c = o.cell(row=29, column=i, value=t); c.font = Font(name='Arial', size=10, bold=True, color=ENCRE); c.border = CADRE; c.alignment = Alignment(wrap_text=True)
+    sup = [('Accepté', 'Disques avant', 2, 300, datetime.date(2027, 1, 12), 'Téléphone'), ('Refusé', 'Balais d\'essuie-glace', 1, 120, datetime.date(2027, 1, 12), 'Téléphone')]
+    for r in range(30, 36):
+        v = sup[r - 30] if r - 30 < len(sup) else (None,) * 6
+        case(o, f'A{r}', v[0], saisie=True); case(o, f'B{r}', v[1], saisie=True); case(o, f'C{r}', v[2], saisie=True, fmt='0.00'); case(o, f'D{r}', v[3], saisie=True, fmt='#,##0.00')
+        case(o, f'E{r}', f'=IF(OR(C{r}="",D{r}=""),"",ROUND(C{r}*D{r},2))', fmt='#,##0.00')
+        case(o, f'F{r}', v[4], saisie=True, fmt=DATE); case(o, f'G{r}', v[5], saisie=True)
+    for r, lib, f in ((37, 'Main-d\'œuvre HT', '=SUMIFS(E15:E26,A15:A26,"Main-d\'œuvre")'), (38, 'Pièces HT', '=SUMIFS(E15:E26,A15:A26,"Pièce")'), (39, 'Suppléments acceptés HT', '=SUMIFS(E30:E35,A30:A35,"Accepté")'),
+                      (40, 'Total HT', '=SUM(E15:E26)+E39'), (41, 'TVA', '=IF(Garage!B7="","Taux à saisir",ROUND(E40*Garage!B7,2))'), (42, 'Total TTC', '=IF(Garage!B7="","Taux à saisir",E40+E41)')):
+        o[f'B{r}'] = lib; o[f'B{r}'].font = Font(name='Arial', size=10, color=ENCRE, bold=r in (40, 42)); o[f'B{r}'].alignment = Alignment(horizontal='right')
+        case(o, f'E{r}', f, fmt='#,##0.00', gras=r in (40, 42))
+    o['A43'] = '=IF(SUMPRODUCT((E15:E26<>"")*(A15:A26=""))>0,"À VÉRIFIER : une ligne de travaux n\'a pas de type.",IF(SUMPRODUCT((B30:B35<>"")*(A30:A35=""))+COUNTIF(A30:A35,"En attente")>0,"À FAIRE : un supplément attend la réponse du client.",""))'
+    o['A43'].font = Font(name='Arial', size=10, bold=True, color='A4161A')
+    titre(45, 'Accord du client avant travaux')
+    champ(46, 'Accepté le', None, DATE); champ(46, 'Moyen', None, None, 'D', 'E', 'G'); champ(47, 'Signature', None, None, 'A', 'B', 'G'); o.row_dimensions[47].height = 38
+    titre(49, 'Restitution')
+    champ(50, 'Rendu le', None, DATE); champ(50, 'Km à la sortie', None, '#,##0', 'D', 'E', 'G')
+    champ(51, 'Garantie', None, None, 'A', 'B', 'G'); champ(52, 'Signature', None, None, 'A', 'B', 'G'); o.row_dimensions[52].height = 38
+    o['A53'] = '=IF(AND(ISNUMBER(E50),ISNUMBER(B8)),IF(E50<B8,"À VÉRIFIER : le kilométrage de sortie est inférieur à celui de l\'entrée.",""),"")'
+    o['A53'].font = Font(name='Arial', size=10, bold=True, color='A4161A')
+    for liste, zone in (('"Main-d\'œuvre,Pièce"', 'A15:A26'), ('"En attente,Accepté,Refusé"', 'A30:A35'), ('"Sur place,Téléphone,WhatsApp,E-mail"', 'G30:G35'), ('"Sur place,Téléphone,WhatsApp,E-mail"', 'E46')):
+        d = DataValidation(type='list', formula1=liste, allow_blank=True); o.add_data_validation(d); d.add(zone)
+    o.print_area = 'A1:G53'; o.page_setup.orientation = 'portrait'; o.page_setup.paperSize = 9; o.page_setup.fitToWidth = 1; o.page_setup.fitToHeight = 1; o.sheet_properties.pageSetUpPr.fitToPage = True
+    o.page_margins.left = o.page_margins.right = 0.4; o.page_margins.top = o.page_margins.bottom = 0.4
+    t = wb.create_sheet('Registre')
+    t['A1'] = 'Registre des ordres'; t['A1'].font = TITRE
+    t['A2'] = '="En cours : "&COUNTIF(J5:J504,"En cours")&" · En retard : "&COUNTIF(J5:J504,"En retard")&" · Rendus : "&COUNTIF(J5:J504,"Rendu")'; t['A2'].font = NORMAL
+    entete(t, 4, ['N° d\'ordre', 'Entré le', 'Plaque', 'Client', 'Téléphone', 'Travaux', 'Prêt prévu le', 'Rendu le', 'Total TTC', 'État'], [15, 13, 15, 22, 16, 36, 14, 13, 14, 13])
+    exr = [('OR-2027-001', datetime.date(2027, 1, 11), '00000-A-00', 'Client exemple', None, 'Freins avant, vidange', datetime.date(2027, 1, 13), None, None),
+           ('OR-2027-002', datetime.date(2027, 1, 12), '00000-B-00', 'Client exemple 2', None, 'Courroie', datetime.date(2027, 1, 20), None, None),
+           ('OR-2027-003', datetime.date(2027, 1, 8), '00000-D-00', 'Client exemple 3', None, 'Révision', datetime.date(2027, 1, 9), datetime.date(2027, 1, 9), None)]
+    for r in range(5, 505):
+        v = exr[r - 5] if r - 5 < len(exr) else (None,) * 9
+        for k, (val, fmt) in enumerate(zip(v, (None, DATE, None, None, '@', None, DATE, DATE, '#,##0.00'))): case(t, f'{"ABCDEFGHI"[k]}{r}', val, saisie=True, fmt=fmt)
+        case(t, f'J{r}', f'=IF(A{r}="","",IF(H{r}<>"","Rendu",IF(AND(G{r}<>"",G{r}<Garage!$B$8),"En retard","En cours")))')
+    t.conditional_formatting.add('J5:J504', FormulaRule(formula=['J5="En retard"'], fill=ROUGE))
+    t.auto_filter.ref = 'A4:J504'
+    for f in (g, t): f.page_setup.orientation = 'landscape'; f.page_setup.paperSize = 9; f.page_setup.fitToWidth = 1; f.page_setup.fitToHeight = 0; f.sheet_properties.pageSetUpPr.fitToPage = True
+    wb.properties.creator = 'Legantis'; wb.properties.lastModifiedBy = 'Legantis'
+    wb.save(chemin)
+
+
 MODELES = {
     ('logiciels', 'syndic', 'repartition-charges-copropriete', 'modele-repartition-charges-copropriete.xlsx'): syndic,
     ('logiciels', 'immobilier', 'quittance-de-loyer-maroc', 'modele-suivi-loyers-quittance.xlsx'): immobilier,
     ('logiciels', 'rh', 'gestion-des-conges-maroc', 'modele-suivi-conges.xlsx'): rh,
+    ('logiciels', 'auto', 'ordre-de-reparation-garage', 'modele-ordre-de-reparation.xlsx'): auto,
 }
 if __name__ == '__main__':
     for parties, fabrique in MODELES.items():

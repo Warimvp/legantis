@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://legantis.net/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://legantis.net/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://legantis.net/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://legantis.net/"/>
@@ -198,7 +198,7 @@
   </url>
   <url>
     <loc>https://legantis.net/e-commerce-marketplace-maroc/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://legantis.net/automatisation-integrations-maroc/</loc>
@@ -218,11 +218,15 @@
   </url>
   <url>
     <loc>https://legantis.net/prix-site-web-maroc/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://legantis.net/logiciel-sur-mesure-ou-standard/</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://legantis.net/shopify-woocommerce-ou-sur-mesure-maroc/</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://legantis.net/stage-commercial-casablanca/</loc>
@@ -270,7 +274,11 @@
   </url>
   <url>
     <loc>https://legantis.net/logiciels/auto/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://legantis.net/logiciels/auto/ordre-de-reparation-garage/</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://legantis.net/logiciels/btp/</loc>
